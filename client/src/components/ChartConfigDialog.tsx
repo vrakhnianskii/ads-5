@@ -132,22 +132,48 @@ export default function ChartConfigDialog({
                   <div key={category.id}>
                     <h4 className="font-semibold text-sm mb-2 text-foreground">{category.name}</h4>
                     <div className="space-y-2">
-                      {category.metrics.map((metric) => (
-                        <div key={metric.id} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={`metric-${metric.id}`}
-                            checked={selectedMetrics.includes(metric.id)}
-                            onCheckedChange={() => toggleMetric(metric.id)}
-                            data-testid={`checkbox-metric-${metric.id}`}
-                          />
-                          <Label
-                            htmlFor={`metric-${metric.id}`}
-                            className="text-sm font-normal cursor-pointer"
-                          >
-                            {metric.name}
-                          </Label>
-                        </div>
-                      ))}
+                      {category.subcategories ? (
+                        category.subcategories.map((subcategory) => (
+                          <div key={subcategory.name} className="ml-2">
+                            <h5 className="font-medium text-xs mb-1 text-muted-foreground">{subcategory.name}</h5>
+                            <div className="space-y-1">
+                              {subcategory.metrics.map((metric) => (
+                                <div key={metric.id} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id={`metric-${metric.id}`}
+                                    checked={selectedMetrics.includes(metric.id)}
+                                    onCheckedChange={() => toggleMetric(metric.id)}
+                                    data-testid={`checkbox-metric-${metric.id}`}
+                                  />
+                                  <Label
+                                    htmlFor={`metric-${metric.id}`}
+                                    className="text-sm font-normal cursor-pointer"
+                                  >
+                                    {metric.name}
+                                  </Label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))
+                      ) : category.metrics ? (
+                        category.metrics.map((metric) => (
+                          <div key={metric.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`metric-${metric.id}`}
+                              checked={selectedMetrics.includes(metric.id)}
+                              onCheckedChange={() => toggleMetric(metric.id)}
+                              data-testid={`checkbox-metric-${metric.id}`}
+                            />
+                            <Label
+                              htmlFor={`metric-${metric.id}`}
+                              className="text-sm font-normal cursor-pointer"
+                            >
+                              {metric.name}
+                            </Label>
+                          </div>
+                        ))
+                      ) : null}
                     </div>
                   </div>
                 ))}
