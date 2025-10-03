@@ -15,7 +15,7 @@ export default function DashboardChartGrid({ report, projectId }: DashboardChart
   const [configDialogOpen, setConfigDialogOpen] = useState(false);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
 
-  const slots = Array.from({ length: 6 }, (_, index) => {
+  const slots = Array.from({ length: 3 }, (_, index) => {
     const slotConfig = report.chartSlots?.find(slot => slot.slotIndex === index);
     return { index, config: slotConfig || null };
   });
@@ -49,7 +49,7 @@ export default function DashboardChartGrid({ report, projectId }: DashboardChart
   return (
     <>
       <div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"
+        className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"
         data-testid="dashboard-chart-grid"
       >
         {slots.map(({ index, config }) => (

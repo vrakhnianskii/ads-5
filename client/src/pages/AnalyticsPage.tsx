@@ -1146,8 +1146,8 @@ export default function AnalyticsPage() {
         <div className="flex-1 overflow-y-auto">
           <div className="w-full">
             <div className="p-6">
-              <DashboardMetricCards report={currentReport} />
               <DashboardChartGrid report={currentReport} projectId={currentProjectId} />
+              <DashboardMetricCards report={currentReport} />
             </div>
 
             <div className="flex border-b border-border w-full">
