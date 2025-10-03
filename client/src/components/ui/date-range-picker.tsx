@@ -99,8 +99,6 @@ export function DateRangePicker({
     { label: "14 дн.", days: 14 },
     { label: "30 дн.", days: 30 },
     { label: "90 дн.", days: 90 },
-    { label: "180 дн.", days: 180 },
-    { label: "360 дн.", days: 360 },
   ];
 
   // Определяем активный пресет
