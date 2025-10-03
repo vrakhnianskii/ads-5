@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ChartSlot from "@/components/ChartSlot";
 import ChartConfigDialog from "@/components/ChartConfigDialog";
 import { useAppDispatch } from "@/store/hooks";
@@ -45,6 +45,37 @@ export default function DashboardChartGrid({ report, projectId }: DashboardChart
   const currentConfig = editingSlotIndex !== null
     ? report.chartSlots?.find(slot => slot.slotIndex === editingSlotIndex) || null
     : null;
+
+  useEffect(() => {
+    if (!report.chartSlots || report.chartSlots.length === 0) {
+      const defaultConfigs: ChartSlotConfig[] = [
+        {
+          slotIndex: 0,
+          chartType: 'line',
+          metrics: ['impressions', 'clicks', 'spend'],
+          title: 'Performance Overview',
+          showLegend: true,
+          showGrid: true,
+        },
+        {
+          slotIndex: 1,
+          chartType: 'bar',
+          metrics: ['conversions', 'cost_per_conversion'],
+          title: 'Conversions & Cost',
+          showLegend: true,
+          showGrid: true,
+        },
+      ];
+
+      defaultConfigs.forEach(config => {
+        dispatch(updateChartSlot({
+          projectId,
+          reportId: report.id,
+          slotConfig: config,
+        }));
+      });
+    }
+  }, [report.id, report.chartSlots, dispatch, projectId]);
 
   return (
     <>
