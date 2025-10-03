@@ -94,6 +94,27 @@ export function DateRangePicker({
     { label: "360 дн.", days: 360 },
   ];
 
+  // Определяем активный пресет
+  const getActivePreset = () => {
+    if (!tempPeriodA?.from || !tempPeriodA?.to) return null;
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const periodEnd = new Date(tempPeriodA.to);
+    periodEnd.setHours(0, 0, 0, 0);
+    
+    // Проверяем, заканчивается ли период на сегодня
+    if (periodEnd.getTime() !== today.getTime()) return null;
+    
+    const periodLength = differenceInDays(tempPeriodA.to, tempPeriodA.from) + 1;
+    
+    // Ищем пресет с таким количеством дней
+    const matchingPreset = presets.find(p => p.days === periodLength);
+    return matchingPreset?.days || null;
+  };
+
+  const activePreset = getActivePreset();
+
   const handlePresetClick = (days: number) => {
     const end = new Date();
     const start = subDays(end, days - 1);
@@ -266,10 +287,13 @@ export function DateRangePicker({
               {presets.map((preset) => (
                 <Button
                   key={preset.days}
-                  variant="outline"
+                  variant={activePreset === preset.days ? "default" : "outline"}
                   size="sm"
                   onClick={() => handlePresetClick(preset.days)}
-                  className="text-sm h-8 px-3 min-w-[70px]"
+                  className={cn(
+                    "text-sm h-8 px-3 min-w-[70px]",
+                    activePreset === preset.days && "bg-primary text-primary-foreground"
+                  )}
                   data-testid={`button-preset-${preset.days}`}
                 >
                   {preset.label}
