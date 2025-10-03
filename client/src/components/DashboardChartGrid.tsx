@@ -53,7 +53,6 @@ export default function DashboardChartGrid({ report, projectId, periodA }: Dashb
       const defaultConfigs: ChartSlotConfig[] = [
         {
           slotIndex: 0,
-          chartType: 'line',
           metrics: ['impressions', 'clicks', 'spend'],
           title: 'Performance Overview',
           showLegend: true,
@@ -61,7 +60,6 @@ export default function DashboardChartGrid({ report, projectId, periodA }: Dashb
         },
         {
           slotIndex: 1,
-          chartType: 'bar',
           metrics: ['conversions', 'cost_per_conversion'],
           title: 'Conversions & Cost',
           showLegend: true,

@@ -1,6 +1,5 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Settings, Plus, X } from "lucide-react";
 import type { ChartSlotConfig, Report, ChartType } from "@/store/slices/reportsSlice";
 import { 
@@ -224,7 +223,7 @@ export default function ChartSlot({
         </div>
       </div>
 
-      <ScrollArea className="flex-1">
+      <div className="relative w-full overflow-x-auto">
         <div className="flex gap-6 pb-4">
           {CHART_TYPES.map((chartType) => (
             <div 
@@ -243,8 +242,7 @@ export default function ChartSlot({
             </div>
           ))}
         </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+      </div>
     </Card>
   );
 }
