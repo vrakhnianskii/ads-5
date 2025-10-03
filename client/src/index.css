@@ -349,3 +349,27 @@
     pointer-events: auto;
   }
 }
+/* Date Range Picker - разные цвета для периода A и B */
+.period-a .rdp-day_selected,
+.period-a .rdp-day_range_start,
+.period-a .rdp-day_range_end {
+  background-color: hsl(210 100% 56%) !important;
+  color: white !important;
+}
+
+.period-a .rdp-day_range_middle[aria-selected="true"] {
+  background-color: hsl(210 100% 90%) !important;
+  color: hsl(210 100% 20%) !important;
+}
+
+.period-b .rdp-day_selected,
+.period-b .rdp-day_range_start,
+.period-b .rdp-day_range_end {
+  background-color: hsl(38 92% 50%) !important;
+  color: white !important;
+}
+
+.period-b .rdp-day_range_middle[aria-selected="true"] {
+  background-color: hsl(38 92% 90%) !important;
+  color: hsl(38 92% 20%) !important;
+}
