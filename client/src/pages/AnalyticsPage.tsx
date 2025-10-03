@@ -1501,19 +1501,8 @@ export default function AnalyticsPage() {
                                 </td>
                                 <td className="px-6 py-3 whitespace-nowrap bg-background hover:bg-muted/50 relative">
                                   <div className="pl-8 flex items-center gap-3 relative">
-                                    {/* Вертикальная линия и горизонтальная ветка */}
-                                    <div className="absolute left-0 top-0 bottom-0 w-8 flex items-center">
-                                      {/* Вертикальная линия */}
-                                      {!isLastItem && (
-                                        <div className="absolute left-4 top-0 bottom-0 w-px bg-border"></div>
-                                      )}
-                                      {/* Вертикальная линия для последнего элемента (только до середины) */}
-                                      {isLastItem && (
-                                        <div className="absolute left-4 top-0 h-1/2 w-px bg-border"></div>
-                                      )}
-                                      {/* Горизонтальная ветка */}
-                                      <div className="absolute left-4 top-1/2 w-4 h-px bg-border"></div>
-                                    </div>
+                                    {/* Вертикальная линия слева */}
+                                    <div className="absolute left-3 top-0 bottom-0 w-px bg-border"></div>
                                     {activeTab === 'creatives' && (
                                       item.thumbnail ? (
                                         <img 
