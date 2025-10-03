@@ -1,7 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Settings, Plus, X } from "lucide-react";
-import type { ChartSlotConfig, Report } from "@/store/slices/reportsSlice";
+import type { ChartSlotConfig, Report, ChartType } from "@/store/slices/reportsSlice";
 import { 
   LineChartWidget, 
   BarChartWidget, 
@@ -12,6 +13,15 @@ import {
 import { prepareTimeSeriesData, preparePieChartData } from "@/lib/chartDataUtils";
 import { metricCategories } from "@/data/metrics";
 import type { DateRange } from "react-day-picker";
+
+const CHART_TYPES: ChartType[] = ['line', 'bar', 'area', 'pie', 'mixed'];
+const CHART_TYPE_LABELS: Record<ChartType, string> = {
+  line: 'Line Chart',
+  bar: 'Bar Chart',
+  area: 'Area Chart',
+  pie: 'Pie Chart',
+  mixed: 'Mixed Chart',
+};
 
 interface ChartSlotProps {
   slotIndex: number;
@@ -67,19 +77,11 @@ export default function ChartSlot({
     );
   }
 
-  const renderChart = () => {
-    const { chartType, metrics, showLegend = true, showGrid = true } = slotConfig;
-
-    if (metrics.length === 0) {
-      return (
-        <div className="flex items-center justify-center h-full text-muted-foreground">
-          No metrics selected
-        </div>
-      );
-    }
+  const renderSingleChart = (chartType: ChartType) => {
+    const { metrics, showLegend = true, showGrid = true } = slotConfig;
 
     switch (chartType) {
-      case 'line':
+      case 'line': {
         const lineData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <LineChartWidget
@@ -90,8 +92,9 @@ export default function ChartSlot({
             showGrid={showGrid}
           />
         );
+      }
 
-      case 'bar':
+      case 'bar': {
         const barData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <BarChartWidget
@@ -102,8 +105,9 @@ export default function ChartSlot({
             showGrid={showGrid}
           />
         );
+      }
 
-      case 'area':
+      case 'area': {
         const areaData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <AreaChartWidget
@@ -114,8 +118,9 @@ export default function ChartSlot({
             showGrid={showGrid}
           />
         );
+      }
 
-      case 'pie':
+      case 'pie': {
         const pieData = preparePieChartData(report.selections, report.activeTab, metrics, metricLabels, periodA);
         return (
           <PieChartWidget
@@ -123,9 +128,11 @@ export default function ChartSlot({
             showLegend={showLegend}
           />
         );
+      }
 
-      case 'mixed':
-        const midPoint = Math.ceil(metrics.length / 2);
+      case 'mixed': {
+        // For mixed chart: if only 1 metric, show it as line; otherwise split evenly
+        const midPoint = metrics.length === 1 ? 1 : Math.ceil(metrics.length / 2);
         const lineMetrics = metrics.slice(0, midPoint);
         const barMetrics = metrics.slice(midPoint);
         const mixedData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
@@ -139,11 +146,52 @@ export default function ChartSlot({
             showGrid={showGrid}
           />
         );
+      }
 
       default:
         return null;
     }
   };
+
+  const { metrics } = slotConfig;
+
+  if (metrics.length === 0) {
+    return (
+      <Card 
+        className="p-4 min-h-[300px] flex flex-col"
+        data-testid={`chart-slot-${slotIndex}`}
+      >
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-semibold text-foreground" data-testid={`chart-title-${slotIndex}`}>
+            {slotConfig.title || `Chart ${slotIndex + 1}`}
+          </h3>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onConfigure}
+              data-testid={`button-configure-chart-${slotIndex}`}
+              className="h-8 w-8"
+            >
+              <Settings className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onRemove}
+              data-testid={`button-remove-chart-${slotIndex}`}
+              className="h-8 w-8"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center text-muted-foreground">
+          No metrics selected. Click settings to configure.
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card 
@@ -176,9 +224,27 @@ export default function ChartSlot({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0">
-        {renderChart()}
-      </div>
+      <ScrollArea className="flex-1">
+        <div className="flex gap-4 pb-4">
+          {CHART_TYPES.map((chartType) => (
+            <div 
+              key={chartType} 
+              className="flex-shrink-0 w-[400px]"
+              data-testid={`chart-${chartType}-${slotIndex}`}
+            >
+              <div className="mb-2">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  {CHART_TYPE_LABELS[chartType]}
+                </p>
+              </div>
+              <div className="h-[280px]">
+                {renderSingleChart(chartType)}
+              </div>
+            </div>
+          ))}
+        </div>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
     </Card>
   );
 }

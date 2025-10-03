@@ -10,11 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { LineChart, BarChart3, PieChart, AreaChart, TrendingUp } from "lucide-react";
-import type { ChartSlotConfig, ChartType } from "@/store/slices/reportsSlice";
+import type { ChartSlotConfig } from "@/store/slices/reportsSlice";
 import { metricCategories } from "@/data/metrics";
 
 interface ChartConfigDialogProps {
@@ -25,14 +23,6 @@ interface ChartConfigDialogProps {
   onSave: (config: ChartSlotConfig) => void;
 }
 
-const CHART_TYPES: Array<{ value: ChartType; label: string; icon: any }> = [
-  { value: 'line', label: 'Line Chart', icon: LineChart },
-  { value: 'bar', label: 'Bar Chart', icon: BarChart3 },
-  { value: 'area', label: 'Area Chart', icon: AreaChart },
-  { value: 'pie', label: 'Pie Chart', icon: PieChart },
-  { value: 'mixed', label: 'Mixed Chart', icon: TrendingUp },
-];
-
 export default function ChartConfigDialog({
   open,
   onOpenChange,
@@ -40,7 +30,6 @@ export default function ChartConfigDialog({
   currentConfig,
   onSave,
 }: ChartConfigDialogProps) {
-  const [chartType, setChartType] = useState<ChartType>(currentConfig?.chartType || 'line');
   const [title, setTitle] = useState(currentConfig?.title || `Chart ${slotIndex + 1}`);
   const [selectedMetrics, setSelectedMetrics] = useState<string[]>(currentConfig?.metrics || []);
   const [showLegend, setShowLegend] = useState(currentConfig?.showLegend ?? true);
@@ -48,7 +37,6 @@ export default function ChartConfigDialog({
 
   useEffect(() => {
     if (open) {
-      setChartType(currentConfig?.chartType || 'line');
       setTitle(currentConfig?.title || `Chart ${slotIndex + 1}`);
       setSelectedMetrics(currentConfig?.metrics || []);
       setShowLegend(currentConfig?.showLegend ?? true);
@@ -67,7 +55,6 @@ export default function ChartConfigDialog({
   const handleSave = () => {
     const config: ChartSlotConfig = {
       slotIndex,
-      chartType,
       metrics: selectedMetrics,
       title,
       showLegend,
@@ -94,34 +81,6 @@ export default function ChartConfigDialog({
               placeholder="Enter chart title"
               data-testid="input-chart-title"
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Chart Type</Label>
-            <RadioGroup value={chartType} onValueChange={(value) => setChartType(value as ChartType)}>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {CHART_TYPES.map((type) => {
-                  const Icon = type.icon;
-                  return (
-                    <div key={type.value}>
-                      <RadioGroupItem
-                        value={type.value}
-                        id={`chart-type-${type.value}`}
-                        className="peer sr-only"
-                        data-testid={`radio-chart-type-${type.value}`}
-                      />
-                      <Label
-                        htmlFor={`chart-type-${type.value}`}
-                        className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                      >
-                        <Icon className="mb-2 h-6 w-6" />
-                        <span className="text-sm font-medium">{type.label}</span>
-                      </Label>
-                    </div>
-                  );
-                })}
-              </div>
-            </RadioGroup>
           </div>
 
           <div className="space-y-2">
@@ -193,30 +152,7 @@ export default function ChartConfigDialog({
             </ScrollArea>
           </div>
 
-          {chartType !== 'pie' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="show-legend">Show Legend</Label>
-                <Switch
-                  id="show-legend"
-                  checked={showLegend}
-                  onCheckedChange={setShowLegend}
-                  data-testid="switch-show-legend"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label htmlFor="show-grid">Show Grid</Label>
-                <Switch
-                  id="show-grid"
-                  checked={showGrid}
-                  onCheckedChange={setShowGrid}
-                  data-testid="switch-show-grid"
-                />
-              </div>
-            </div>
-          )}
-
-          {chartType === 'pie' && (
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <Label htmlFor="show-legend">Show Legend</Label>
               <Switch
@@ -226,7 +162,16 @@ export default function ChartConfigDialog({
                 data-testid="switch-show-legend"
               />
             </div>
-          )}
+            <div className="flex items-center justify-between">
+              <Label htmlFor="show-grid">Show Grid</Label>
+              <Switch
+                id="show-grid"
+                checked={showGrid}
+                onCheckedChange={setShowGrid}
+                data-testid="switch-show-grid"
+              />
+            </div>
+          </div>
         </div>
 
         <DialogFooter>

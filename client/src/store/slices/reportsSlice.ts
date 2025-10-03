@@ -5,7 +5,6 @@ export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'mixed';
 
 export interface ChartSlotConfig {
   slotIndex: number;
-  chartType: ChartType;
   metrics: string[];
   title: string;
   showLegend: boolean;
