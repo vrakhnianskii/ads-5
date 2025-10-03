@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, BarChart3, Megaphone, Layers, FileText, Image, ChevronDown, ChevronRight, Filter, Search, GripVertical } from "lucide-react";
+import { ArrowLeft, BarChart3, Megaphone, Layers, FileText, Image, ChevronDown, ChevronRight, Filter, Search, GripVertical, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import DashboardMetricCards from "@/components/DashboardMetricCards";
@@ -935,6 +935,48 @@ export default function AnalyticsPage() {
     return items.some(item => item.status === 'Active') ? 'Active' : 'Paused';
   };
 
+  // Вычисляем изменение метрики для item между двумя периодами
+  const calculateItemMetricChange = (itemId: string, metricId: string) => {
+    if (!periodA || !compareEnabled || !periodB) {
+      return null;
+    }
+
+    const filterDatesByPeriod = (period: DateRange) => {
+      if (!period.from) return [];
+      const fromTime = period.from.getTime();
+      const toTime = period.to?.getTime() || period.from.getTime();
+      return Object.keys(mockMetricsDataByDate).filter(dateStr => {
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        const dateTime = date.getTime();
+        return dateTime >= fromTime && dateTime <= toTime;
+      });
+    };
+
+    const currentDates = filterDatesByPeriod(periodA);
+    const previousDates = filterDatesByPeriod(periodB);
+
+    const calculateTotal = (dates: string[]) => {
+      let total = 0;
+      dates.forEach(date => {
+        const dateData = mockMetricsDataByDate[date];
+        if (dateData[itemId]?.[metricId] !== undefined) {
+          total += dateData[itemId][metricId];
+        }
+      });
+      return total;
+    };
+
+    const current = calculateTotal(currentDates);
+    const previous = calculateTotal(previousDates);
+    
+    const percentChange = previous === 0 
+      ? (current > 0 ? 100 : 0)
+      : ((current - previous) / previous) * 100;
+
+    return { current, previous, percentChange };
+  };
+
   // Вычисляем строку "Сумма" - агрегация только отмеченных дат
   const getSummaryRow = () => {
     const summaryMetrics: Record<string, number> = {};
@@ -1146,8 +1188,8 @@ export default function AnalyticsPage() {
         <div className="flex-1 overflow-y-auto">
           <div className="w-full">
             <div className="p-6">
-              <DashboardChartGrid report={currentReport} projectId={currentProjectId} />
-              <DashboardMetricCards report={currentReport} />
+              <DashboardChartGrid report={currentReport} projectId={currentProjectId} periodA={periodA} />
+              <DashboardMetricCards report={currentReport} periodA={periodA} periodB={compareEnabled ? periodB : undefined} />
             </div>
 
             <div className="flex border-b border-border w-full">
@@ -1402,17 +1444,54 @@ export default function AnalyticsPage() {
                                     {item.status}
                                   </span>
                                 </td>
-                                {orderedMetrics.map((metricId) => (
-                                  <td
-                                    key={metricId}
-                                    className="px-6 py-3 whitespace-nowrap text-body text-foreground text-center"
-                                    data-testid={`table-subcell-${row.id}-${item.id}-${metricId}`}
-                                  >
-                                    {item.metrics[metricId] !== undefined
-                                      ? formatMetricValue(item.metrics[metricId], metricId)
-                                      : '-'}
-                                  </td>
-                                ))}
+                                {orderedMetrics.map((metricId) => {
+                                  const change = calculateItemMetricChange(item.id, metricId);
+                                  const isCostMetric = metricId.includes('cost') || metricId.includes('cpc') || metricId === 'spend';
+                                  
+                                  return (
+                                    <td
+                                      key={metricId}
+                                      className="px-6 py-3 whitespace-nowrap text-body text-foreground text-center"
+                                      data-testid={`table-subcell-${row.id}-${item.id}-${metricId}`}
+                                    >
+                                      <div className="flex flex-col items-center gap-1">
+                                        <div>
+                                          {item.metrics[metricId] !== undefined
+                                            ? formatMetricValue(item.metrics[metricId], metricId)
+                                            : '-'}
+                                        </div>
+                                        {change && (
+                                          <div className="flex items-center gap-1">
+                                            {change.percentChange === 0 ? (
+                                              <Minus className="w-3 h-3 text-muted-foreground" />
+                                            ) : change.percentChange > 0 ? (
+                                              <TrendingUp className={`w-3 h-3 ${
+                                                isCostMetric 
+                                                  ? 'text-red-600 dark:text-red-500' 
+                                                  : 'text-green-600 dark:text-green-500'
+                                              }`} />
+                                            ) : (
+                                              <TrendingDown className={`w-3 h-3 ${
+                                                isCostMetric 
+                                                  ? 'text-green-600 dark:text-green-500' 
+                                                  : 'text-red-600 dark:text-red-500'
+                                              }`} />
+                                            )}
+                                            <span className={`text-xs font-medium ${
+                                              change.percentChange === 0 
+                                                ? 'text-muted-foreground'
+                                                : isCostMetric 
+                                                  ? (change.percentChange < 0 ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500')
+                                                  : (change.percentChange > 0 ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500')
+                                            }`}>
+                                              {Math.abs(change.percentChange).toFixed(1)}%
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </td>
+                                  );
+                                })}
                               </tr>
                             );
                           }) : [];

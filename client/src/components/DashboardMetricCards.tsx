@@ -3,9 +3,12 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { calculateMetricChange } from "@/lib/chartDataUtils";
 import type { Report } from "@/store/slices/reportsSlice";
 import { formatMetricValue } from "@/data/mockMetricsData";
+import type { DateRange } from "react-day-picker";
 
 interface DashboardMetricCardsProps {
   report: Report;
+  periodA?: DateRange;
+  periodB?: DateRange;
 }
 
 const DEFAULT_METRICS = [
@@ -17,14 +20,16 @@ const DEFAULT_METRICS = [
   { id: 'cpc', name: 'CPC', format: 'currency' },
 ];
 
-export default function DashboardMetricCards({ report }: DashboardMetricCardsProps) {
+export default function DashboardMetricCards({ report, periodA, periodB }: DashboardMetricCardsProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
       {DEFAULT_METRICS.map((metric) => {
         const { current, percentChange } = calculateMetricChange(
           report.selections,
           report.activeTab,
-          metric.id
+          metric.id,
+          periodA,
+          periodB
         );
 
         const isPositive = percentChange > 0;

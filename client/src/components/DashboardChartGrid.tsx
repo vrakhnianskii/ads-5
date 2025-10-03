@@ -4,13 +4,15 @@ import ChartConfigDialog from "@/components/ChartConfigDialog";
 import { useAppDispatch } from "@/store/hooks";
 import { updateChartSlot, removeChartSlot } from "@/store/slices/reportsSlice";
 import type { Report, ChartSlotConfig } from "@/store/slices/reportsSlice";
+import type { DateRange } from "react-day-picker";
 
 interface DashboardChartGridProps {
   report: Report;
   projectId: string;
+  periodA?: DateRange;
 }
 
-export default function DashboardChartGrid({ report, projectId }: DashboardChartGridProps) {
+export default function DashboardChartGrid({ report, projectId, periodA }: DashboardChartGridProps) {
   const dispatch = useAppDispatch();
   const [configDialogOpen, setConfigDialogOpen] = useState(false);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
@@ -89,6 +91,7 @@ export default function DashboardChartGrid({ report, projectId }: DashboardChart
             slotIndex={index}
             slotConfig={config}
             report={report}
+            periodA={periodA}
             onConfigure={() => handleConfigure(index)}
             onRemove={() => handleRemove(index)}
           />

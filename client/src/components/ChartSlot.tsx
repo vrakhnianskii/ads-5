@@ -11,11 +11,13 @@ import {
 } from "@/components/ChartWidgets";
 import { prepareTimeSeriesData, preparePieChartData } from "@/lib/chartDataUtils";
 import { metricCategories } from "@/data/metrics";
+import type { DateRange } from "react-day-picker";
 
 interface ChartSlotProps {
   slotIndex: number;
   slotConfig: ChartSlotConfig | null;
   report: Report;
+  periodA?: DateRange;
   onConfigure: () => void;
   onRemove: () => void;
 }
@@ -24,6 +26,7 @@ export default function ChartSlot({
   slotIndex,
   slotConfig,
   report,
+  periodA,
   onConfigure,
   onRemove,
 }: ChartSlotProps) {
@@ -77,7 +80,7 @@ export default function ChartSlot({
 
     switch (chartType) {
       case 'line':
-        const lineData = prepareTimeSeriesData(report.selections, report.activeTab, metrics);
+        const lineData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <LineChartWidget
             data={lineData}
@@ -89,7 +92,7 @@ export default function ChartSlot({
         );
 
       case 'bar':
-        const barData = prepareTimeSeriesData(report.selections, report.activeTab, metrics);
+        const barData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <BarChartWidget
             data={barData}
@@ -101,7 +104,7 @@ export default function ChartSlot({
         );
 
       case 'area':
-        const areaData = prepareTimeSeriesData(report.selections, report.activeTab, metrics);
+        const areaData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <AreaChartWidget
             data={areaData}
@@ -113,7 +116,7 @@ export default function ChartSlot({
         );
 
       case 'pie':
-        const pieData = preparePieChartData(report.selections, report.activeTab, metrics, metricLabels);
+        const pieData = preparePieChartData(report.selections, report.activeTab, metrics, metricLabels, periodA);
         return (
           <PieChartWidget
             data={pieData}
@@ -125,7 +128,7 @@ export default function ChartSlot({
         const midPoint = Math.ceil(metrics.length / 2);
         const lineMetrics = metrics.slice(0, midPoint);
         const barMetrics = metrics.slice(midPoint);
-        const mixedData = prepareTimeSeriesData(report.selections, report.activeTab, metrics);
+        const mixedData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
         return (
           <MixedChartWidget
             data={mixedData}

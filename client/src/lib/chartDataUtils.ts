@@ -1,5 +1,7 @@
 import { mockMetricsDataByDate } from "@/data/mockMetricsData";
 import type { Report, TabType } from "@/store/slices/reportsSlice";
+import type { DateRange } from "react-day-picker";
+import { format } from "date-fns";
 
 export interface ChartDataPoint {
   date: string;
@@ -12,15 +14,31 @@ export interface PieChartDataPoint {
   percentage: number;
 }
 
+function filterDatesByPeriod(dates: string[], period?: DateRange): string[] {
+  if (!period?.from) return dates;
+  
+  const fromTime = period.from.getTime();
+  const toTime = period.to?.getTime() || period.from.getTime();
+  
+  return dates.filter(dateStr => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const dateTime = date.getTime();
+    return dateTime >= fromTime && dateTime <= toTime;
+  });
+}
+
 export function aggregateMetricsData(
   selections: Record<string, string[]>,
   activeTab: TabType,
-  metricIds: string[]
+  metricIds: string[],
+  period?: DateRange
 ): Record<string, number> {
   const selectedIds = selections[activeTab] || [];
   if (selectedIds.length === 0) return {};
 
-  const dates = Object.keys(mockMetricsDataByDate);
+  const allDates = Object.keys(mockMetricsDataByDate);
+  const dates = filterDatesByPeriod(allDates, period);
   const aggregated: Record<string, number> = {};
 
   metricIds.forEach(metricId => {
@@ -45,12 +63,14 @@ export function aggregateMetricsData(
 export function prepareTimeSeriesData(
   selections: Record<string, string[]>,
   activeTab: TabType,
-  metricIds: string[]
+  metricIds: string[],
+  period?: DateRange
 ): ChartDataPoint[] {
   const selectedIds = selections[activeTab] || [];
   if (selectedIds.length === 0 || metricIds.length === 0) return [];
 
-  const dates = Object.keys(mockMetricsDataByDate).sort();
+  const allDates = Object.keys(mockMetricsDataByDate).sort();
+  const dates = filterDatesByPeriod(allDates, period);
   
   return dates.map(date => {
     const dateData = mockMetricsDataByDate[date];
@@ -75,9 +95,10 @@ export function preparePieChartData(
   selections: Record<string, string[]>,
   activeTab: TabType,
   metricIds: string[],
-  metricLabels: Record<string, string>
+  metricLabels: Record<string, string>,
+  period?: DateRange
 ): PieChartDataPoint[] {
-  const aggregated = aggregateMetricsData(selections, activeTab, metricIds);
+  const aggregated = aggregateMetricsData(selections, activeTab, metricIds, period);
   
   const total = Object.values(aggregated).reduce((sum, val) => sum + val, 0);
   if (total === 0) return [];
@@ -96,10 +117,11 @@ export function prepareMixedChartData(
   selections: Record<string, string[]>,
   activeTab: TabType,
   lineMetrics: string[],
-  barMetrics: string[]
+  barMetrics: string[],
+  period?: DateRange
 ): { data: ChartDataPoint[]; lineKeys: string[]; barKeys: string[] } {
   const allMetrics = [...lineMetrics, ...barMetrics];
-  const data = prepareTimeSeriesData(selections, activeTab, allMetrics);
+  const data = prepareTimeSeriesData(selections, activeTab, allMetrics, period);
   
   return {
     data,
@@ -111,21 +133,19 @@ export function prepareMixedChartData(
 export function calculateMetricChange(
   selections: Record<string, string[]>,
   activeTab: TabType,
-  metricId: string
+  metricId: string,
+  periodA?: DateRange,
+  periodB?: DateRange
 ): { current: number; previous: number; percentChange: number } {
   const selectedIds = selections[activeTab] || [];
   if (selectedIds.length === 0) {
     return { current: 0, previous: 0, percentChange: 0 };
   }
 
-  const dates = Object.keys(mockMetricsDataByDate).sort();
-  if (dates.length < 2) {
-    return { current: 0, previous: 0, percentChange: 0 };
-  }
-
-  const midPoint = Math.floor(dates.length / 2);
-  const previousDates = dates.slice(0, midPoint);
-  const currentDates = dates.slice(midPoint);
+  const allDates = Object.keys(mockMetricsDataByDate).sort();
+  
+  const currentDates = periodA ? filterDatesByPeriod(allDates, periodA) : allDates;
+  const previousDates = periodB ? filterDatesByPeriod(allDates, periodB) : [];
 
   const calculateTotal = (datesToUse: string[]) => {
     let total = 0;
@@ -141,8 +161,8 @@ export function calculateMetricChange(
     return total;
   };
 
-  const previous = calculateTotal(previousDates);
   const current = calculateTotal(currentDates);
+  const previous = previousDates.length > 0 ? calculateTotal(previousDates) : 0;
   
   const percentChange = previous === 0 
     ? (current > 0 ? 100 : 0)
@@ -155,9 +175,10 @@ export function getTopMetrics(
   selections: Record<string, string[]>,
   activeTab: TabType,
   metricIds: string[],
-  topN: number = 6
+  topN: number = 6,
+  period?: DateRange
 ): Array<{ metricId: string; value: number }> {
-  const aggregated = aggregateMetricsData(selections, activeTab, metricIds);
+  const aggregated = aggregateMetricsData(selections, activeTab, metricIds, period);
   
   return Object.entries(aggregated)
     .map(([metricId, value]) => ({ metricId, value }))
