@@ -19,6 +19,16 @@ This project is a single-page application (SPA) designed as a comprehensive anal
   - Layout reorganized: charts positioned above metric cards
   - Auto-seeding: first 2 chart slots pre-filled with default configurations (line and bar charts), third slot remains empty for user customization
   - Responsive grid layout: 3 charts displayed in a row on medium+ screens
+- **Calendar Integration**: Connected calendar date picker with dashboards and analytics table
+  - All chartDataUtils functions updated to accept DateRange period parameters
+  - Period filtering implemented via filterDatesByPeriod helper function
+  - Dashboards (metric cards and charts) now filter data based on selected periodA (primary period)
+  - Metric cards calculate trends by comparing periodA vs periodB (comparison period)
+  - Charts display data only for selected date range from calendar
+  - Table rows show trend indicators (TrendingUp/Down/Minus icons with percentages) below metric values
+  - Trend indicators use reversed color logic for cost metrics (green=decrease, red=increase)
+  - calculateItemMetricChange function computes period-over-period changes for each table item
+  - Real-time synchronization: changing calendar dates updates all dashboards and table trends automatically
 
 ### GitHub Import Setup (October 3, 2025)
 - **Replit Environment Configuration**: Successfully configured the application to run in Replit
