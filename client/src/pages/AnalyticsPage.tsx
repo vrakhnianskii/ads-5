@@ -381,12 +381,26 @@ export default function AnalyticsPage() {
   const [attribution, setAttribution] = useState("7-day-click");
   const [periodA, setPeriodA] = useState<DateRange | undefined>(() => {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(today.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
     return { from: sevenDaysAgo, to: today };
   });
-  const [periodB, setPeriodB] = useState<DateRange | undefined>();
-  const [compareEnabled, setCompareEnabled] = useState(false);
+  const [periodB, setPeriodB] = useState<DateRange | undefined>(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    // Выравнивание по дням недели: вычитаем 7 дней (1 неделя)
+    const bStart = new Date(sevenDaysAgo);
+    bStart.setDate(bStart.getDate() - 7);
+    const bEnd = new Date(today);
+    bEnd.setDate(bEnd.getDate() - 7);
+    return { from: bStart, to: bEnd };
+  });
+  const [compareEnabled, setCompareEnabled] = useState(true);
   const [showColor, setShowColor] = useState(false);
   const [alignment, setAlignment] = useState("by-week");
   const [parentDisplay, setParentDisplay] = useState<"account" | "campaign" | "adset" | "ad" | "none">("account");
