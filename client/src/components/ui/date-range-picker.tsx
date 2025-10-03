@@ -231,14 +231,14 @@ export function DateRangePicker({
             )}
 
             {/* Пресеты справа вертикально */}
-            <div className="flex flex-col justify-between">
+            <div className="flex flex-col gap-2">
               {presets.map((preset) => (
                 <Button
                   key={preset.days}
                   variant="outline"
                   size="sm"
                   onClick={() => handlePresetClick(preset.days)}
-                  className="text-sm h-11 px-4 min-w-[70px]"
+                  className="text-sm h-8 px-3 min-w-[70px]"
                   data-testid={`button-preset-${preset.days}`}
                 >
                   {preset.label}
