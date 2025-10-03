@@ -21,7 +21,8 @@ function filterDatesByPeriod(dates: string[], period?: DateRange): string[] {
   const toTime = period.to?.getTime() || period.from.getTime();
   
   return dates.filter(dateStr => {
-    const [year, month, day] = dateStr.split('-').map(Number);
+    // Parse DD.MM.YYYY format (Russian locale from mockMetricsData)
+    const [day, month, year] = dateStr.split('.').map(Number);
     const date = new Date(year, month - 1, day);
     const dateTime = date.getTime();
     return dateTime >= fromTime && dateTime <= toTime;

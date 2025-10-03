@@ -37,8 +37,45 @@ interface ReportsState {
 }
 
 const initialState: ReportsState = {
-  reports: {},
-  currentReportId: null,
+  reports: {
+    'test-project-1': [
+      {
+        id: 'test-report-1',
+        name: 'Тестовый отчёт',
+        projectId: 'test-project-1',
+        selections: {
+          accounts: [],
+          campaigns: ['camp1', 'camp2', 'camp3'],
+          adsets: [],
+          ads: [],
+          creatives: [],
+        },
+        activeTab: 'campaigns' as TabType,
+        selectedMetrics: ['impressions', 'clicks', 'spend', 'conversions', 'ctr', 'cpc'],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        pinned: false,
+        tags: [],
+        chartSlots: [
+          {
+            slotIndex: 0,
+            metrics: ['impressions', 'clicks'],
+            title: 'Показы и клики',
+            showLegend: true,
+            showGrid: true,
+          },
+          {
+            slotIndex: 1,
+            metrics: ['spend', 'conversions'],
+            title: 'Расходы и конверсии',
+            showLegend: true,
+            showGrid: true,
+          },
+        ],
+      },
+    ],
+  },
+  currentReportId: 'test-report-1',
 };
 
 const reportsSlice = createSlice({

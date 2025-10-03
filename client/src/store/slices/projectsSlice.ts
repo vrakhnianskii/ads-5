@@ -15,8 +15,17 @@ interface ProjectsState {
 }
 
 const initialState: ProjectsState = {
-  projects: [],
-  currentProjectId: null,
+  projects: [
+    {
+      id: 'test-project-1',
+      name: 'Facebook Ads Demo',
+      description: 'Демонстрационный проект с тестовыми данными',
+      createdAt: new Date().toISOString(),
+      pinned: true,
+      tags: ['demo', 'test'],
+    }
+  ],
+  currentProjectId: 'test-project-1',
 };
 
 const projectsSlice = createSlice({

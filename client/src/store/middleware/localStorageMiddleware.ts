@@ -30,7 +30,12 @@ export function loadStateFromLocalStorage() {
   try {
     const serialized = localStorage.getItem(STORAGE_KEY);
     if (serialized) {
-      return JSON.parse(serialized);
+      const parsed = JSON.parse(serialized);
+      // Если localStorage существует но пуст (нет проектов), используем initialState из slice
+      if (!parsed.projects || (parsed.projects.projects && parsed.projects.projects.length === 0)) {
+        return undefined;
+      }
+      return parsed;
     }
     
     // Миграция старых данных если нет нового формата
