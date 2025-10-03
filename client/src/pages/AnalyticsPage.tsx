@@ -688,6 +688,20 @@ export default function AnalyticsPage() {
     );
   }
 
+  // Функция фильтрации дат по периоду
+  const filterDatesByPeriod = (period: DateRange | undefined, dates: string[]) => {
+    if (!period?.from) return dates;
+    const fromTime = period.from.getTime();
+    const toTime = period.to?.getTime() || period.from.getTime();
+    return dates.filter(dateStr => {
+      // Parse DD.MM.YYYY format (Russian locale from mockMetricsData)
+      const [day, month, year] = dateStr.split('.').map(Number);
+      const date = new Date(year, month - 1, day);
+      const dateTime = date.getTime();
+      return dateTime >= fromTime && dateTime <= toTime;
+    });
+  };
+
   // Получить данные для отображения: строки группируются по датам
   const getTableData = () => {
     if (!currentReport) return [];
@@ -697,11 +711,12 @@ export default function AnalyticsPage() {
     
     if (selectedIds.length === 0) return [];
     
-    // Собираем все уникальные даты
+    // Собираем все уникальные даты и фильтруем по periodA
     const allDates = Object.keys(mockMetricsDataByDate);
+    const filteredDates = filterDatesByPeriod(periodA, allDates);
     
     // Для каждой даты агрегируем метрики выбранных элементов
-    return allDates.map(date => {
+    return filteredDates.map(date => {
       const dateData = mockMetricsDataByDate[date];
       
       // Собираем детализацию по каждому элементу
@@ -941,20 +956,9 @@ export default function AnalyticsPage() {
       return null;
     }
 
-    const filterDatesByPeriod = (period: DateRange) => {
-      if (!period.from) return [];
-      const fromTime = period.from.getTime();
-      const toTime = period.to?.getTime() || period.from.getTime();
-      return Object.keys(mockMetricsDataByDate).filter(dateStr => {
-        const [year, month, day] = dateStr.split('-').map(Number);
-        const date = new Date(year, month - 1, day);
-        const dateTime = date.getTime();
-        return dateTime >= fromTime && dateTime <= toTime;
-      });
-    };
-
-    const currentDates = filterDatesByPeriod(periodA);
-    const previousDates = filterDatesByPeriod(periodB);
+    const allDates = Object.keys(mockMetricsDataByDate);
+    const currentDates = filterDatesByPeriod(periodA, allDates);
+    const previousDates = filterDatesByPeriod(periodB, allDates);
 
     const calculateTotal = (dates: string[]) => {
       let total = 0;
