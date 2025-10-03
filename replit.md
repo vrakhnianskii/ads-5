@@ -29,6 +29,10 @@ This project is a single-page application (SPA) designed as a comprehensive anal
   - Trend indicators use reversed color logic for cost metrics (green=decrease, red=increase)
   - calculateItemMetricChange function computes period-over-period changes for each table item
   - Real-time synchronization: changing calendar dates updates all dashboards and table trends automatically
+- **Mock Data**: Extended mock data generation to full month (30 days) for comprehensive testing
+  - Updated getLast30Days() function to generate data for complete month period
+  - All metrics (campaigns, ad sets, ads, creatives) now have 30 days of historical data
+  - Data includes realistic variations across metrics: impressions, reach, clicks, spend, conversions, CTR, CPC
 
 ### GitHub Import Setup (October 3, 2025)
 - **Replit Environment Configuration**: Successfully configured the application to run in Replit
