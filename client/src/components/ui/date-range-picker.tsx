@@ -46,7 +46,9 @@ export function DateRangePicker({
   // Дефолтный период - последние 7 дней
   const getDefaultPeriod = () => {
     const end = new Date();
+    end.setHours(0, 0, 0, 0);
     const start = subDays(end, 6);
+    start.setHours(0, 0, 0, 0);
     return { from: start, to: end };
   };
 
@@ -117,7 +119,9 @@ export function DateRangePicker({
 
   const handlePresetClick = (days: number) => {
     const end = new Date();
+    end.setHours(0, 0, 0, 0);
     const start = subDays(end, days - 1);
+    start.setHours(0, 0, 0, 0);
     const range = { from: start, to: end };
     setTempPeriodA(range);
     
