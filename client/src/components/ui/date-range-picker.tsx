@@ -290,7 +290,7 @@ export function DateRangePicker({
             )}
 
             {/* Пресеты справа вертикально */}
-            <div className="flex flex-col justify-between h-[280px]">
+            <div className="flex flex-col justify-between h-[320px]">
               {presets.map((preset) => (
                 <Button
                   key={preset.days}
