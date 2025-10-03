@@ -225,11 +225,11 @@ export default function ChartSlot({
       </div>
 
       <ScrollArea className="flex-1">
-        <div className="flex gap-4 pb-4">
+        <div className="flex gap-6 pb-4">
           {CHART_TYPES.map((chartType) => (
             <div 
               key={chartType} 
-              className="flex-shrink-0 w-[400px]"
+              className="flex-shrink-0 w-[500px]"
               data-testid={`chart-${chartType}-${slotIndex}`}
             >
               <div className="mb-2">
@@ -237,7 +237,7 @@ export default function ChartSlot({
                   {CHART_TYPE_LABELS[chartType]}
                 </p>
               </div>
-              <div className="h-[280px]">
+              <div className="h-[300px]">
                 {renderSingleChart(chartType)}
               </div>
             </div>
