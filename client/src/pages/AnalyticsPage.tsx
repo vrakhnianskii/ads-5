@@ -388,22 +388,22 @@ export default function AnalyticsPage() {
   const [periodA, setPeriodA] = useState<DateRange | undefined>(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(today.getDate() - 29);
-    thirtyDaysAgo.setHours(0, 0, 0, 0);
-    return { from: thirtyDaysAgo, to: today };
+    const weekAgo = new Date();
+    weekAgo.setDate(today.getDate() - 6);
+    weekAgo.setHours(0, 0, 0, 0);
+    return { from: weekAgo, to: today };
   });
   const [periodB, setPeriodB] = useState<DateRange | undefined>(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(today.getDate() - 29);
-    thirtyDaysAgo.setHours(0, 0, 0, 0);
-    // Предыдущий период: вычитаем 30 дней
-    const bStart = new Date(thirtyDaysAgo);
-    bStart.setDate(bStart.getDate() - 30);
+    const weekAgo = new Date();
+    weekAgo.setDate(today.getDate() - 6);
+    weekAgo.setHours(0, 0, 0, 0);
+    // Предыдущий период: вычитаем 7 дней
+    const bStart = new Date(weekAgo);
+    bStart.setDate(bStart.getDate() - 7);
     const bEnd = new Date(today);
-    bEnd.setDate(bEnd.getDate() - 30);
+    bEnd.setDate(bEnd.getDate() - 7);
     return { from: bStart, to: bEnd };
   });
   const [compareEnabled, setCompareEnabled] = useState(true);
