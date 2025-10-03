@@ -128,55 +128,67 @@ export default function ChartConfigDialog({
             <Label>Select Metrics ({selectedMetrics.length} selected)</Label>
             <ScrollArea className="h-[200px] border rounded-md p-4">
               <div className="space-y-4">
-                {metricCategories.map((category) => (
-                  <div key={category.id}>
-                    <h4 className="font-semibold text-sm mb-2 text-foreground">{category.name}</h4>
-                    <div className="space-y-2">
-                      {category.subcategories ? (
-                        category.subcategories.map((subcategory) => (
-                          <div key={subcategory.name} className="ml-2">
-                            <h5 className="font-medium text-xs mb-1 text-muted-foreground">{subcategory.name}</h5>
-                            <div className="space-y-1">
-                              {subcategory.metrics.map((metric) => (
-                                <div key={metric.id} className="flex items-center space-x-2">
-                                  <Checkbox
-                                    id={`metric-${metric.id}`}
-                                    checked={selectedMetrics.includes(metric.id)}
-                                    onCheckedChange={() => toggleMetric(metric.id)}
-                                    data-testid={`checkbox-metric-${metric.id}`}
-                                  />
-                                  <Label
-                                    htmlFor={`metric-${metric.id}`}
-                                    className="text-sm font-normal cursor-pointer"
-                                  >
-                                    {metric.name}
-                                  </Label>
+                {metricCategories.map((category) => {
+                  // Skip categories without metrics
+                  const hasMetrics = category.subcategories 
+                    ? category.subcategories.some(sub => sub.metrics.length > 0)
+                    : category.metrics && category.metrics.length > 0;
+                  
+                  if (!hasMetrics) return null;
+                  
+                  return (
+                    <div key={category.id}>
+                      <h4 className="font-semibold text-sm mb-3 text-foreground">{category.name}</h4>
+                      <div className="space-y-3">
+                        {category.subcategories ? (
+                          category.subcategories.map((subcategory) => {
+                            if (subcategory.metrics.length === 0) return null;
+                            return (
+                              <div key={subcategory.name} className="ml-3">
+                                <h5 className="font-medium text-xs mb-2 text-muted-foreground uppercase tracking-wide">{subcategory.name}</h5>
+                                <div className="space-y-1.5">
+                                  {subcategory.metrics.map((metric) => (
+                                    <div key={metric.id} className="flex items-center space-x-2">
+                                      <Checkbox
+                                        id={`metric-${metric.id}`}
+                                        checked={selectedMetrics.includes(metric.id)}
+                                        onCheckedChange={() => toggleMetric(metric.id)}
+                                        data-testid={`checkbox-metric-${metric.id}`}
+                                      />
+                                      <Label
+                                        htmlFor={`metric-${metric.id}`}
+                                        className="text-sm font-normal cursor-pointer"
+                                      >
+                                        {metric.name}
+                                      </Label>
+                                    </div>
+                                  ))}
                                 </div>
-                              ))}
+                              </div>
+                            );
+                          })
+                        ) : category.metrics ? (
+                          category.metrics.map((metric) => (
+                            <div key={metric.id} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`metric-${metric.id}`}
+                                checked={selectedMetrics.includes(metric.id)}
+                                onCheckedChange={() => toggleMetric(metric.id)}
+                                data-testid={`checkbox-metric-${metric.id}`}
+                              />
+                              <Label
+                                htmlFor={`metric-${metric.id}`}
+                                className="text-sm font-normal cursor-pointer"
+                              >
+                                {metric.name}
+                              </Label>
                             </div>
-                          </div>
-                        ))
-                      ) : category.metrics ? (
-                        category.metrics.map((metric) => (
-                          <div key={metric.id} className="flex items-center space-x-2">
-                            <Checkbox
-                              id={`metric-${metric.id}`}
-                              checked={selectedMetrics.includes(metric.id)}
-                              onCheckedChange={() => toggleMetric(metric.id)}
-                              data-testid={`checkbox-metric-${metric.id}`}
-                            />
-                            <Label
-                              htmlFor={`metric-${metric.id}`}
-                              className="text-sm font-normal cursor-pointer"
-                            >
-                              {metric.name}
-                            </Label>
-                          </div>
-                        ))
-                      ) : null}
+                          ))
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </ScrollArea>
           </div>
