@@ -1,0 +1,74 @@
+import { Card } from "@/components/ui/card";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { calculateMetricChange } from "@/lib/chartDataUtils";
+import type { Report } from "@/store/slices/reportsSlice";
+import { formatMetricValue } from "@/data/mockMetricsData";
+
+interface DashboardMetricCardsProps {
+  report: Report;
+}
+
+const DEFAULT_METRICS = [
+  { id: 'impressions', name: 'Impressions', format: 'number' },
+  { id: 'clicks', name: 'Clicks', format: 'number' },
+  { id: 'spend', name: 'Spend', format: 'currency' },
+  { id: 'conversions', name: 'Conversions', format: 'number' },
+  { id: 'ctr', name: 'CTR', format: 'percentage' },
+  { id: 'cpc', name: 'CPC', format: 'currency' },
+];
+
+export default function DashboardMetricCards({ report }: DashboardMetricCardsProps) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+      {DEFAULT_METRICS.map((metric) => {
+        const { current, percentChange } = calculateMetricChange(
+          report.selections,
+          report.activeTab,
+          metric.id
+        );
+
+        const isPositive = percentChange > 0;
+        const isNegative = percentChange < 0;
+        const isNeutral = percentChange === 0;
+
+        const isCostMetric = metric.id.includes('cost') || metric.id.includes('cpc') || metric.id === 'spend';
+        const trendColor = isNeutral
+          ? 'text-muted-foreground'
+          : (isCostMetric ? (isNegative ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500')
+            : (isPositive ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'));
+
+        return (
+          <Card
+            key={metric.id}
+            className="p-4 hover:shadow-md transition-shadow"
+            data-testid={`metric-card-${metric.id}`}
+          >
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground font-medium" data-testid={`metric-label-${metric.id}`}>
+                {metric.name}
+              </p>
+              <p className="text-2xl font-bold text-foreground" data-testid={`metric-value-${metric.id}`}>
+                {formatMetricValue(current, metric.id)}
+              </p>
+              <div className="flex items-center gap-1" data-testid={`metric-trend-${metric.id}`}>
+                {isNeutral ? (
+                  <Minus className="w-4 h-4 text-muted-foreground" />
+                ) : isPositive ? (
+                  <TrendingUp className={`w-4 h-4 ${trendColor}`} />
+                ) : (
+                  <TrendingDown className={`w-4 h-4 ${trendColor}`} />
+                )}
+                <span className={`text-sm font-medium ${trendColor}`}>
+                  {Math.abs(percentChange).toFixed(1)}%
+                </span>
+                <span className="text-xs text-muted-foreground ml-1">
+                  vs предыдущий период
+                </span>
+              </div>
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
