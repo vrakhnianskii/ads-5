@@ -65,11 +65,22 @@ export function DateRangePicker({
   }, [open, initialPeriodA, initialPeriodB, initialCompareEnabled, initialAlignment]);
 
   useEffect(() => {
-    if (mode === "compare" && !alignmentEnabled && tempPeriodA?.from && tempPeriodA?.to) {
+    if (mode === "compare" && tempPeriodA?.from && tempPeriodA?.to) {
       const periodLength = differenceInDays(tempPeriodA.to, tempPeriodA.from) + 1;
-      const bEnd = subDays(tempPeriodA.from, 1);
-      const bStart = subDays(bEnd, periodLength - 1);
-      setTempPeriodB({ from: bStart, to: bEnd });
+      
+      if (alignmentEnabled) {
+        // Выравнивание по дням недели: вычитаем кратное количество полных недель
+        const weeks = Math.ceil(periodLength / 7);
+        const daysToSubtract = weeks * 7;
+        const bStart = subDays(tempPeriodA.from, daysToSubtract);
+        const bEnd = subDays(tempPeriodA.to, daysToSubtract);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      } else {
+        // Просто предыдущий период (день до начала периода A)
+        const bEnd = subDays(tempPeriodA.from, 1);
+        const bStart = subDays(bEnd, periodLength - 1);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      }
     }
   }, [mode, alignmentEnabled, tempPeriodA]);
 
@@ -89,22 +100,42 @@ export function DateRangePicker({
     const range = { from: start, to: end };
     setTempPeriodA(range);
     
-    if (mode === "compare" && !alignmentEnabled) {
-      const periodLength = days;
-      const bEnd = subDays(start, 1);
-      const bStart = subDays(bEnd, periodLength - 1);
-      setTempPeriodB({ from: bStart, to: bEnd });
+    if (mode === "compare") {
+      if (alignmentEnabled) {
+        // Выравнивание по дням недели
+        const weeks = Math.ceil(days / 7);
+        const daysToSubtract = weeks * 7;
+        const bStart = subDays(start, daysToSubtract);
+        const bEnd = subDays(end, daysToSubtract);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      } else {
+        // Просто предыдущий период
+        const bEnd = subDays(start, 1);
+        const bStart = subDays(bEnd, days - 1);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      }
     }
   };
 
   const handlePeriodAChange = (range: DateRange | undefined) => {
     setTempPeriodA(range);
     
-    if (mode === "compare" && !alignmentEnabled && range?.from && range?.to) {
+    if (mode === "compare" && range?.from && range?.to) {
       const periodLength = differenceInDays(range.to, range.from) + 1;
-      const bEnd = subDays(range.from, 1);
-      const bStart = subDays(bEnd, periodLength - 1);
-      setTempPeriodB({ from: bStart, to: bEnd });
+      
+      if (alignmentEnabled) {
+        // Выравнивание по дням недели
+        const weeks = Math.ceil(periodLength / 7);
+        const daysToSubtract = weeks * 7;
+        const bStart = subDays(range.from, daysToSubtract);
+        const bEnd = subDays(range.to, daysToSubtract);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      } else {
+        // Просто предыдущий период
+        const bEnd = subDays(range.from, 1);
+        const bStart = subDays(bEnd, periodLength - 1);
+        setTempPeriodB({ from: bStart, to: bEnd });
+      }
     }
   };
 
