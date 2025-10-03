@@ -53,45 +53,45 @@ export function DateRangePicker({
   };
 
   const [mode, setMode] = useState<"single" | "compare">(initialCompareEnabled ? "compare" : "single");
-  const [tempPeriodA, setTempPeriodA] = useState<DateRange | undefined>(initialPeriodA || getDefaultPeriod());
-  const [tempPeriodB, setTempPeriodB] = useState<DateRange | undefined>(initialPeriodB);
+  const [tempPeriodB, setTempPeriodB] = useState<DateRange | undefined>(initialPeriodB || getDefaultPeriod());
+  const [tempPeriodA, setTempPeriodA] = useState<DateRange | undefined>(initialPeriodA);
   const [alignmentEnabled, setAlignmentEnabled] = useState(initialAlignment === "by-week");
-  const [monthA, setMonthA] = useState<Date>(initialPeriodA?.from || getDefaultPeriod().from || new Date());
-  const [monthB, setMonthB] = useState<Date>(initialPeriodB?.from || new Date());
+  const [monthB, setMonthB] = useState<Date>(initialPeriodB?.to || new Date());
+  const [monthA, setMonthA] = useState<Date>(initialPeriodA?.from || new Date());
 
   useEffect(() => {
     if (open) {
       setMode(initialCompareEnabled ? "compare" : "single");
       const defaultPeriod = getDefaultPeriod();
-      setTempPeriodA(initialPeriodA || defaultPeriod);
-      setTempPeriodB(initialPeriodB);
+      setTempPeriodB(initialPeriodB || defaultPeriod);
+      setTempPeriodA(initialPeriodA);
       setAlignmentEnabled(initialAlignment === "by-week");
-      setMonthA(initialPeriodA?.from || defaultPeriod.from || new Date());
-      setMonthB(initialPeriodB?.from || new Date());
+      setMonthB(initialPeriodB?.to || new Date());
+      setMonthA(initialPeriodA?.from || new Date());
     }
   }, [open, initialPeriodA, initialPeriodB, initialCompareEnabled, initialAlignment]);
 
   useEffect(() => {
-    if (mode === "compare" && tempPeriodA?.from && tempPeriodA?.to) {
-      const periodLength = differenceInDays(tempPeriodA.to, tempPeriodA.from) + 1;
+    if (mode === "compare" && tempPeriodB?.from && tempPeriodB?.to) {
+      const periodLength = differenceInDays(tempPeriodB.to, tempPeriodB.from) + 1;
       
       if (alignmentEnabled) {
         // Выравнивание по дням недели: вычитаем кратное количество полных недель
         const weeks = Math.ceil(periodLength / 7);
         const daysToSubtract = weeks * 7;
-        const bStart = subDays(tempPeriodA.from, daysToSubtract);
-        const bEnd = subDays(tempPeriodA.to, daysToSubtract);
-        setTempPeriodB({ from: bStart, to: bEnd });
-        setMonthB(bStart);
+        const aStart = subDays(tempPeriodB.from, daysToSubtract);
+        const aEnd = subDays(tempPeriodB.to, daysToSubtract);
+        setTempPeriodA({ from: aStart, to: aEnd });
+        setMonthA(aStart);
       } else {
-        // Просто предыдущий период (день до начала периода A)
-        const bEnd = subDays(tempPeriodA.from, 1);
-        const bStart = subDays(bEnd, periodLength - 1);
-        setTempPeriodB({ from: bStart, to: bEnd });
-        setMonthB(bStart);
+        // Просто предыдущий период (день до начала периода B)
+        const aEnd = subDays(tempPeriodB.from, 1);
+        const aStart = subDays(aEnd, periodLength - 1);
+        setTempPeriodA({ from: aStart, to: aEnd });
+        setMonthA(aStart);
       }
     }
-  }, [mode, alignmentEnabled, tempPeriodA]);
+  }, [mode, alignmentEnabled, tempPeriodB]);
 
   const presets = [
     { label: "3 дн.", days: 3 },
@@ -105,17 +105,17 @@ export function DateRangePicker({
 
   // Определяем активный пресет
   const getActivePreset = () => {
-    if (!tempPeriodA?.from || !tempPeriodA?.to) return null;
+    if (!tempPeriodB?.from || !tempPeriodB?.to) return null;
     
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const periodEnd = new Date(tempPeriodA.to);
+    const periodEnd = new Date(tempPeriodB.to);
     periodEnd.setHours(0, 0, 0, 0);
     
     // Проверяем, заканчивается ли период на сегодня
     if (periodEnd.getTime() !== today.getTime()) return null;
     
-    const periodLength = differenceInDays(tempPeriodA.to, tempPeriodA.from) + 1;
+    const periodLength = differenceInDays(tempPeriodB.to, tempPeriodB.from) + 1;
     
     // Ищем пресет с таким количеством дней
     const matchingPreset = presets.find(p => p.days === periodLength);
@@ -130,23 +130,32 @@ export function DateRangePicker({
     const start = subDays(end, days - 1);
     start.setHours(0, 0, 0, 0);
     const range = { from: start, to: end };
-    setTempPeriodA(range);
-    setMonthA(start);
+    setTempPeriodB(range);
+    setMonthB(end);
     
     if (mode === "compare") {
       if (alignmentEnabled) {
         // Выравнивание по дням недели
         const weeks = Math.ceil(days / 7);
         const daysToSubtract = weeks * 7;
-        const bStart = subDays(start, daysToSubtract);
-        const bEnd = subDays(end, daysToSubtract);
-        setTempPeriodB({ from: bStart, to: bEnd });
+        const aStart = subDays(start, daysToSubtract);
+        const aEnd = subDays(end, daysToSubtract);
+        setTempPeriodA({ from: aStart, to: aEnd });
+        setMonthA(aStart);
       } else {
         // Просто предыдущий период
-        const bEnd = subDays(start, 1);
-        const bStart = subDays(bEnd, days - 1);
-        setTempPeriodB({ from: bStart, to: bEnd });
+        const aEnd = subDays(start, 1);
+        const aStart = subDays(aEnd, days - 1);
+        setTempPeriodA({ from: aStart, to: aEnd });
+        setMonthA(aStart);
       }
+    }
+  };
+
+  const handlePeriodBChange = (range: DateRange | undefined) => {
+    setTempPeriodB(range);
+    if (range?.to) {
+      setMonthB(range.to);
     }
   };
 
@@ -154,26 +163,6 @@ export function DateRangePicker({
     setTempPeriodA(range);
     if (range?.from) {
       setMonthA(range.from);
-    }
-    
-    if (mode === "compare" && range?.from && range?.to) {
-      const periodLength = differenceInDays(range.to, range.from) + 1;
-      
-      if (alignmentEnabled) {
-        // Выравнивание по дням недели
-        const weeks = Math.ceil(periodLength / 7);
-        const daysToSubtract = weeks * 7;
-        const bStart = subDays(range.from, daysToSubtract);
-        const bEnd = subDays(range.to, daysToSubtract);
-        setTempPeriodB({ from: bStart, to: bEnd });
-        setMonthB(bStart);
-      } else {
-        // Просто предыдущий период
-        const bEnd = subDays(range.from, 1);
-        const bStart = subDays(bEnd, periodLength - 1);
-        setTempPeriodB({ from: bStart, to: bEnd });
-        setMonthB(bStart);
-      }
     }
   };
 
@@ -208,12 +197,12 @@ export function DateRangePicker({
   };
 
   const getButtonText = () => {
-    if (!initialPeriodA?.from) {
+    if (!initialPeriodB?.from) {
       return "Период";
     }
 
-    if (!initialCompareEnabled || !initialPeriodB?.from) {
-      return formatDateRange(initialPeriodA);
+    if (!initialCompareEnabled || !initialPeriodA?.from) {
+      return formatDateRange(initialPeriodB);
     }
 
     return (
@@ -232,7 +221,7 @@ export function DateRangePicker({
           variant="outline"
           className={cn(
             "justify-start text-left font-normal h-10",
-            !initialPeriodA && "text-muted-foreground",
+            !initialPeriodB && "text-muted-foreground",
             className
           )}
           data-testid="button-date-range-picker"
@@ -265,10 +254,10 @@ export function DateRangePicker({
             {mode === "single" && (
               <Calendar
                 mode="range"
-                month={monthA}
-                onMonthChange={setMonthA}
-                selected={tempPeriodA}
-                onSelect={handlePeriodAChange}
+                month={monthB}
+                onMonthChange={setMonthB}
+                selected={tempPeriodB}
+                onSelect={handlePeriodBChange}
                 numberOfMonths={1}
                 locale={ru}
                 className="p-0 w-[280px]"
@@ -287,18 +276,16 @@ export function DateRangePicker({
                   locale={ru}
                   className="p-0 w-[280px] period-a"
                 />
-                {alignmentEnabled && (
-                  <Calendar
-                    mode="range"
-                    month={monthB}
-                    onMonthChange={setMonthB}
-                    selected={tempPeriodB}
-                    onSelect={setTempPeriodB}
-                    numberOfMonths={1}
-                    locale={ru}
-                    className="p-0 w-[280px] period-b"
-                  />
-                )}
+                <Calendar
+                  mode="range"
+                  month={monthB}
+                  onMonthChange={setMonthB}
+                  selected={tempPeriodB}
+                  onSelect={handlePeriodBChange}
+                  numberOfMonths={1}
+                  locale={ru}
+                  className="p-0 w-[280px] period-b"
+                />
               </div>
             )}
 
