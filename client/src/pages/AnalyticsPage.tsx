@@ -1394,14 +1394,14 @@ export default function AnalyticsPage() {
                             </SortableContext>
                           </tr>
                         </thead>
-                      <tbody className="bg-background">
+                      <tbody className="bg-background divide-y divide-border">
                         {filteredTableData.map((row) => {
                           const isExpanded = expandedRows.has(row.id);
                           const dateStatus = getDateStatus(row.items);
                           const dateItemKeys = row.items.map(item => item.key);
                           
                           const mainRow = (
-                            <tr key={row.id} data-testid={`table-row-${row.id}`} className="hover:bg-muted/50 border-b border-border">
+                            <tr key={row.id} data-testid={`table-row-${row.id}`} className="hover:bg-muted/50">
                               <td className="px-4 py-4 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                 <Checkbox
                                   checked={checkedDates.has(row.id)}
@@ -1491,11 +1491,7 @@ export default function AnalyticsPage() {
                             const isLastItem = itemIndex === row.items.length - 1;
                             
                             return (
-                              <tr 
-                                key={item.key} 
-                                className={`hover:bg-muted/50 relative ${isLastItem ? 'border-b border-border' : ''}`}
-                                data-testid={`table-subrow-${row.id}-${item.id}`}
-                              >
+                              <tr key={item.key} className="hover:bg-muted/50 relative" data-testid={`table-subrow-${row.id}-${item.id}`}>
                                 <td className="px-4 py-3 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                   <Checkbox
                                     checked={checkedItems.has(item.key)}
@@ -1505,8 +1501,19 @@ export default function AnalyticsPage() {
                                 </td>
                                 <td className="px-6 py-3 whitespace-nowrap bg-background hover:bg-muted/50 relative">
                                   <div className="pl-8 flex items-center gap-3 relative">
-                                    {/* Вертикальная линия слева */}
-                                    <div className="absolute left-3 top-0 bottom-0 w-px bg-border"></div>
+                                    {/* Вертикальная линия и горизонтальная ветка */}
+                                    <div className="absolute left-0 top-0 bottom-0 w-8 flex items-center">
+                                      {/* Вертикальная линия */}
+                                      {!isLastItem && (
+                                        <div className="absolute left-4 top-0 bottom-0 w-px bg-border"></div>
+                                      )}
+                                      {/* Вертикальная линия для последнего элемента (только до середины) */}
+                                      {isLastItem && (
+                                        <div className="absolute left-4 top-0 h-1/2 w-px bg-border"></div>
+                                      )}
+                                      {/* Горизонтальная ветка */}
+                                      <div className="absolute left-4 top-1/2 w-4 h-px bg-border"></div>
+                                    </div>
                                     {activeTab === 'creatives' && (
                                       item.thumbnail ? (
                                         <img 
