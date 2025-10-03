@@ -166,55 +166,26 @@ export function DateRangePicker({
       </PopoverTrigger>
       <PopoverContent className="w-auto p-5 bg-background" align="start" side="bottom">
         <div className="flex flex-col gap-4">
-          {/* Режим и пресеты на одной линии */}
-          <div className="flex items-center justify-between gap-4">
-            <RadioGroup value={mode} onValueChange={(v) => setMode(v as "single" | "compare")} className="flex items-center gap-4">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="single" id="mode-single" />
-                <Label htmlFor="mode-single" className="font-normal cursor-pointer text-sm">
-                  Один период
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="compare" id="mode-compare" />
-                <Label htmlFor="mode-compare" className="font-normal cursor-pointer text-sm">
-                  Сравнить периоды
-                </Label>
-              </div>
-            </RadioGroup>
-
-            {/* Пресеты */}
-            <div className="flex gap-2">
-              {presets.map((preset) => (
-                <Button
-                  key={preset.days}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePresetClick(preset.days)}
-                  className="text-xs h-8 px-3"
-                  data-testid={`button-preset-${preset.days}`}
-                >
-                  {preset.label}
-                </Button>
-              ))}
+          {/* Режим выбора */}
+          <RadioGroup value={mode} onValueChange={(v) => setMode(v as "single" | "compare")} className="flex items-center gap-6">
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="single" id="mode-single" />
+              <Label htmlFor="mode-single" className="font-normal cursor-pointer text-sm">
+                Один период
+              </Label>
             </div>
-          </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="compare" id="mode-compare" />
+              <Label htmlFor="mode-compare" className="font-normal cursor-pointer text-sm">
+                Сравнить периоды
+              </Label>
+            </div>
+          </RadioGroup>
 
-          {/* Календари */}
-          {mode === "single" && (
-            <Calendar
-              mode="range"
-              defaultMonth={tempPeriodA?.from || new Date()}
-              selected={tempPeriodA}
-              onSelect={handlePeriodAChange}
-              numberOfMonths={1}
-              locale={ru}
-              className="p-0"
-            />
-          )}
-
-          {mode === "compare" && (
-            <div className="flex gap-4">
+          {/* Календарь и пресеты */}
+          <div className="flex gap-4">
+            {/* Календари */}
+            {mode === "single" && (
               <Calendar
                 mode="range"
                 defaultMonth={tempPeriodA?.from || new Date()}
@@ -224,19 +195,49 @@ export function DateRangePicker({
                 locale={ru}
                 className="p-0"
               />
-              {alignmentMode === "by-week" && (
+            )}
+
+            {mode === "compare" && (
+              <div className="flex gap-4">
                 <Calendar
                   mode="range"
-                  defaultMonth={tempPeriodB?.from || new Date()}
-                  selected={tempPeriodB}
-                  onSelect={setTempPeriodB}
+                  defaultMonth={tempPeriodA?.from || new Date()}
+                  selected={tempPeriodA}
+                  onSelect={handlePeriodAChange}
                   numberOfMonths={1}
                   locale={ru}
                   className="p-0"
                 />
-              )}
+                {alignmentMode === "by-week" && (
+                  <Calendar
+                    mode="range"
+                    defaultMonth={tempPeriodB?.from || new Date()}
+                    selected={tempPeriodB}
+                    onSelect={setTempPeriodB}
+                    numberOfMonths={1}
+                    locale={ru}
+                    className="p-0"
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Пресеты справа вертикально */}
+            <div className="flex flex-col gap-2">
+              {presets.map((preset) => (
+                <Button
+                  key={preset.days}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePresetClick(preset.days)}
+                  className="text-xs h-8 px-3 min-w-[60px]"
+                  data-testid={`button-preset-${preset.days}`}
+                >
+                  {preset.label}
+                </Button>
+              ))}
             </div>
-          )}
+          </div>
 
           {/* Выравнивание */}
           {mode === "compare" && (
