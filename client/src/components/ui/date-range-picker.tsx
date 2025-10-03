@@ -257,7 +257,7 @@ export function DateRangePicker({
                 onSelect={handlePeriodAChange}
                 numberOfMonths={1}
                 locale={ru}
-                className="p-0 w-[280px]"
+                className="p-0 w-[280px] period-a"
               />
             )}
 
