@@ -12,7 +12,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -37,45 +36,43 @@ export function DateRangePicker({
   periodB: initialPeriodB,
   compareEnabled: initialCompareEnabled = false,
   showColor: initialShowColor = false,
-  alignment: initialAlignment = "by-week",
+  alignment: initialAlignment = "previous",
   onChange,
   className,
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
   
-  // Временные стейты внутри попапа
   const [mode, setMode] = useState<"single" | "compare">(initialCompareEnabled ? "compare" : "single");
   const [tempPeriodA, setTempPeriodA] = useState<DateRange | undefined>(initialPeriodA);
   const [tempPeriodB, setTempPeriodB] = useState<DateRange | undefined>(initialPeriodB);
-  const [compareMode, setCompareMode] = useState<"previous" | "custom">("previous");
-  const [alignmentEnabled, setAlignmentEnabled] = useState(initialAlignment === "by-week");
+  const [alignmentMode, setAlignmentMode] = useState<"previous" | "by-week">(
+    initialAlignment === "by-week" ? "by-week" : "previous"
+  );
 
-  // Синхронизация с внешними пропсами при открытии
   useEffect(() => {
     if (open) {
       setMode(initialCompareEnabled ? "compare" : "single");
       setTempPeriodA(initialPeriodA);
       setTempPeriodB(initialPeriodB);
-      setAlignmentEnabled(initialAlignment === "by-week");
+      setAlignmentMode(initialAlignment === "by-week" ? "by-week" : "previous");
     }
   }, [open, initialPeriodA, initialPeriodB, initialCompareEnabled, initialAlignment]);
 
-  // Автоматический расчет периода B при включении режима "Предыдущий одинаковой длины"
   useEffect(() => {
-    if (mode === "compare" && compareMode === "previous" && tempPeriodA?.from && tempPeriodA?.to) {
+    if (mode === "compare" && alignmentMode === "previous" && tempPeriodA?.from && tempPeriodA?.to) {
       const periodLength = differenceInDays(tempPeriodA.to, tempPeriodA.from) + 1;
       const bEnd = subDays(tempPeriodA.from, 1);
       const bStart = subDays(bEnd, periodLength - 1);
       setTempPeriodB({ from: bStart, to: bEnd });
     }
-  }, [mode, compareMode, tempPeriodA]);
+  }, [mode, alignmentMode, tempPeriodA]);
 
   const presets = [
     { label: "7 дн.", days: 7 },
     { label: "14 дн.", days: 14 },
-    { label: "30 дн.", days: 30 },
+    { label: "30дн.", days: 30 },
+    { label: "90 дн.", days: 90 },
     { label: "180 дн.", days: 180 },
-    { label: "1 год", days: 365 },
   ];
 
   const handlePresetClick = (days: number) => {
@@ -84,8 +81,7 @@ export function DateRangePicker({
     const range = { from: start, to: end };
     setTempPeriodA(range);
     
-    // Если включен режим сравнения с предыдущим периодом, автоматически вычисляем период B
-    if (mode === "compare" && compareMode === "previous") {
+    if (mode === "compare" && alignmentMode === "previous") {
       const periodLength = days;
       const bEnd = subDays(start, 1);
       const bStart = subDays(bEnd, periodLength - 1);
@@ -96,8 +92,7 @@ export function DateRangePicker({
   const handlePeriodAChange = (range: DateRange | undefined) => {
     setTempPeriodA(range);
     
-    // Если включен режим сравнения с предыдущим периодом, автоматически вычисляем период B
-    if (mode === "compare" && compareMode === "previous" && range?.from && range?.to) {
+    if (mode === "compare" && alignmentMode === "previous" && range?.from && range?.to) {
       const periodLength = differenceInDays(range.to, range.from) + 1;
       const bEnd = subDays(range.from, 1);
       const bStart = subDays(bEnd, periodLength - 1);
@@ -111,8 +106,8 @@ export function DateRangePicker({
       periodA: tempPeriodA,
       periodB: isComparing ? tempPeriodB : undefined,
       compareEnabled: isComparing,
-      showColor: false, // Не используется в новом дизайне
-      alignment: alignmentEnabled ? "by-week" : "none",
+      showColor: false,
+      alignment: alignmentMode,
     });
     setOpen(false);
   };
@@ -159,7 +154,7 @@ export function DateRangePicker({
         <Button
           variant="outline"
           className={cn(
-            "justify-start text-left font-normal h-12",
+            "justify-start text-left font-normal h-10",
             !initialPeriodA && "text-muted-foreground",
             className
           )}
@@ -169,33 +164,25 @@ export function DateRangePicker({
           {getButtonText()}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-6" align="start" side="bottom">
-        <div className="flex flex-col gap-6">
-          {/* Заголовок */}
-          <h3 className="text-lg font-semibold">Сравнение периодов</h3>
-
-          {/* Режим: один период или сравнение */}
-          <RadioGroup value={mode} onValueChange={(v) => setMode(v as "single" | "compare")}>
-            <div className="flex items-center space-x-6">
+      <PopoverContent className="w-auto p-5 bg-background" align="start" side="bottom">
+        <div className="flex flex-col gap-4">
+          {/* Режим и пресеты на одной линии */}
+          <div className="flex items-center justify-between gap-4">
+            <RadioGroup value={mode} onValueChange={(v) => setMode(v as "single" | "compare")} className="flex items-center gap-4">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="single" id="mode-single" />
-                <Label htmlFor="mode-single" className="font-normal cursor-pointer">
+                <Label htmlFor="mode-single" className="font-normal cursor-pointer text-sm">
                   Один период
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="compare" id="mode-compare" />
-                <Label htmlFor="mode-compare" className="font-normal cursor-pointer">
+                <Label htmlFor="mode-compare" className="font-normal cursor-pointer text-sm">
                   Сравнить периоды
                 </Label>
               </div>
-            </div>
-          </RadioGroup>
+            </RadioGroup>
 
-          {/* Текущий период */}
-          <div className="space-y-3">
-            <h4 className="font-semibold">Текущий период</h4>
-            
             {/* Пресеты */}
             <div className="flex gap-2">
               {presets.map((preset) => (
@@ -204,91 +191,91 @@ export function DateRangePicker({
                   variant="outline"
                   size="sm"
                   onClick={() => handlePresetClick(preset.days)}
-                  className="text-sm"
+                  className="text-xs h-8 px-3"
                   data-testid={`button-preset-${preset.days}`}
                 >
                   {preset.label}
                 </Button>
               ))}
             </div>
-
-            {/* Календари */}
-            <div className="border rounded-lg p-4">
-              <Calendar
-                mode="range"
-                defaultMonth={tempPeriodA?.from}
-                selected={tempPeriodA}
-                onSelect={handlePeriodAChange}
-                numberOfMonths={mode === "compare" ? 2 : 1}
-                locale={ru}
-              />
-            </div>
           </div>
 
-          {/* Сравнить с (только если режим сравнения) */}
-          {mode === "compare" && (
-            <div className="space-y-3">
-              <h4 className="font-semibold">Сравнить с</h4>
-              <RadioGroup value={compareMode} onValueChange={(v) => setCompareMode(v as "previous" | "custom")}>
-                <div className="flex items-center space-x-6">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="previous" id="compare-previous" />
-                    <Label htmlFor="compare-previous" className="font-normal cursor-pointer">
-                      Предыдущий одинаковой длины
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="custom" id="compare-custom" />
-                    <Label htmlFor="compare-custom" className="font-normal cursor-pointer">
-                      Произвольный
-                    </Label>
-                  </div>
-                </div>
-              </RadioGroup>
+          {/* Календари */}
+          {mode === "single" && (
+            <Calendar
+              mode="range"
+              defaultMonth={tempPeriodA?.from || new Date()}
+              selected={tempPeriodA}
+              onSelect={handlePeriodAChange}
+              numberOfMonths={1}
+              locale={ru}
+              className="p-0"
+            />
+          )}
 
-              {/* Календарь для произвольного периода B */}
-              {compareMode === "custom" && (
-                <div className="border rounded-lg p-4">
-                  <Calendar
-                    mode="range"
-                    defaultMonth={tempPeriodB?.from}
-                    selected={tempPeriodB}
-                    onSelect={setTempPeriodB}
-                    numberOfMonths={2}
-                    locale={ru}
-                  />
-                </div>
+          {mode === "compare" && (
+            <div className="flex gap-4">
+              <Calendar
+                mode="range"
+                defaultMonth={tempPeriodA?.from || new Date()}
+                selected={tempPeriodA}
+                onSelect={handlePeriodAChange}
+                numberOfMonths={1}
+                locale={ru}
+                className="p-0"
+              />
+              {alignmentMode === "by-week" && (
+                <Calendar
+                  mode="range"
+                  defaultMonth={tempPeriodB?.from || new Date()}
+                  selected={tempPeriodB}
+                  onSelect={setTempPeriodB}
+                  numberOfMonths={1}
+                  locale={ru}
+                  className="p-0"
+                />
               )}
             </div>
           )}
 
           {/* Выравнивание */}
-          <div className="flex items-center justify-between">
-            <Label htmlFor="alignment-switch" className="font-semibold cursor-pointer">
-              Выравнивание
-            </Label>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="alignment-switch"
-                checked={alignmentEnabled}
-                onCheckedChange={setAlignmentEnabled}
-                data-testid="switch-alignment"
-              />
-              <span className="text-sm text-muted-foreground">По дням недели</span>
+          {mode === "compare" && (
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold">Выравнивание</Label>
+              <RadioGroup value={alignmentMode} onValueChange={(v) => setAlignmentMode(v as "previous" | "by-week")}>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="previous" id="align-previous" />
+                    <Label htmlFor="align-previous" className="font-normal cursor-pointer text-sm">
+                      Предыдущий одинаковой длины
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="by-week" id="align-week" />
+                    <Label htmlFor="align-week" className="font-normal cursor-pointer text-sm">
+                      По дням недели
+                    </Label>
+                  </div>
+                </div>
+              </RadioGroup>
             </div>
-          </div>
+          )}
 
           {/* Кнопки */}
-          <div className="flex gap-3 justify-end">
+          <div className="flex gap-2 justify-end">
             <Button
               variant="outline"
               onClick={handleCancel}
+              size="sm"
+              className="h-9"
               data-testid="button-cancel"
             >
               Отмена
             </Button>
             <Button
               onClick={handleApply}
+              size="sm"
+              className="h-9"
               data-testid="button-apply"
             >
               Применить
