@@ -381,7 +381,7 @@ export default function AnalyticsPage() {
   const [, setLocation] = useLocation();
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState("");
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set(["27.09.2025"]));
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [checkedDates, setCheckedDates] = useState<Set<string>>(new Set());
   const [attribution, setAttribution] = useState("7-day-click");
@@ -1486,11 +1486,25 @@ export default function AnalyticsPage() {
                           const childHeader = null;
                           
                           // Дочерние строки (элементы внутри даты)
-                          const subRows = isExpanded ? row.items.map((item) => {
+                          const subRows = isExpanded ? row.items.map((item, itemIndex) => {
                             const parentInfo = getParentInfo(item.id);
+                            const styleVariant = itemIndex % 5;
+                            
+                            // Варианты стилей вложенности
+                            const rowClassName = styleVariant === 0 
+                              ? "hover:bg-muted/50 border-l-2 border-muted-foreground/20" // Вариант 1: Тонкая линия
+                              : styleVariant === 1 
+                              ? "hover:bg-muted/50 border-l-3 border-primary/30" // Вариант 2: Цветная линия
+                              : "hover:bg-muted/50"; // Варианты 3,4,5 без границы
+                            
+                            const namePrefix = styleVariant === 2 
+                              ? "├ " // Вариант 3: Иконка
+                              : styleVariant === 3 
+                              ? "• " // Вариант 4: Точка
+                              : ""; // Остальные без префикса
                             
                             return (
-                              <tr key={item.key} className="hover:bg-muted/50" data-testid={`table-subrow-${row.id}-${item.id}`}>
+                              <tr key={item.key} className={rowClassName} data-testid={`table-subrow-${row.id}-${item.id}`}>
                                 <td className="px-4 py-3 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                   <Checkbox
                                     checked={checkedItems.has(item.key)}
@@ -1522,7 +1536,7 @@ export default function AnalyticsPage() {
                                           </span>
                                         </div>
                                       )}
-                                      <div className="text-body text-foreground">{item.name}</div>
+                                      <div className="text-body text-foreground">{namePrefix}{item.name}</div>
                                       <div className="text-body-sm text-muted-foreground">ID: {item.subtitle}</div>
                                     </div>
                                   </div>
