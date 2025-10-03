@@ -28,9 +28,18 @@ export default function ChartSlot({
   onRemove,
 }: ChartSlotProps) {
   const metricLabels = metricCategories.reduce((acc, category) => {
-    category.metrics.forEach(metric => {
-      acc[metric.id] = metric.name;
-    });
+    if (category.metrics) {
+      category.metrics.forEach(metric => {
+        acc[metric.id] = metric.name;
+      });
+    }
+    if (category.subcategories) {
+      category.subcategories.forEach(subcategory => {
+        subcategory.metrics.forEach(metric => {
+          acc[metric.id] = metric.name;
+        });
+      });
+    }
     return acc;
   }, {} as Record<string, string>);
 
