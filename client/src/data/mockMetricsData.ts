@@ -1,7 +1,7 @@
-// Генерация дат за последние 30 дней (полный месяц)
-function getLast30Days(): string[] {
+// Генерация дат за последние 60 дней (для сравнения двух месяцев)
+function getLast60Days(): string[] {
   const dates: string[] = [];
-  for (let i = 29; i >= 0; i--) {
+  for (let i = 59; i >= 0; i--) {
     const date = new Date();
     date.setDate(date.getDate() - i);
     dates.push(date.toLocaleDateString('ru-RU', {
@@ -16,8 +16,8 @@ function getLast30Days(): string[] {
 // Mock data по датам: дата -> элемент -> метрики
 export const mockMetricsDataByDate: Record<string, Record<string, Record<string, number>>> = {};
 
-// Генерируем данные для последних 30 дней
-const dates = getLast30Days();
+// Генерируем данные для последних 60 дней
+const dates = getLast60Days();
 dates.forEach((date, dayIndex) => {
   mockMetricsDataByDate[date] = {
     // Campaigns
