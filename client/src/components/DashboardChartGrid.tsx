@@ -18,8 +18,8 @@ export default function DashboardChartGrid({ report, projectId, periodA }: Dashb
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
 
   const slots = Array.from({ length: 3 }, (_, index) => {
-    const slotConfig = report.chartSlots?.find(slot => slot.slotIndex === index);
-    return { index, config: slotConfig || null };
+    const slotConfig = report.chartSlots?.find(slot => slot.slotIndex === index) || null;
+    return { index, config: slotConfig };
   });
 
   const handleConfigure = (slotIndex: number) => {
@@ -85,7 +85,7 @@ export default function DashboardChartGrid({ report, projectId, periodA }: Dashb
       >
         {slots.map(({ index, config }) => (
           <ChartSlot
-            key={index}
+            key={`${index}-${config?.metrics.join(',') || 'empty'}`}
             slotIndex={index}
             slotConfig={config}
             report={report}

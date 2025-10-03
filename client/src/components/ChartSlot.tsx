@@ -194,7 +194,7 @@ export default function ChartSlot({
 
   return (
     <Card 
-      className="p-4 min-h-[300px] flex flex-col"
+      className="p-4 flex flex-col overflow-hidden"
       data-testid={`chart-slot-${slotIndex}`}
     >
       <div className="flex items-center justify-between mb-4">
@@ -223,12 +223,18 @@ export default function ChartSlot({
         </div>
       </div>
 
-      <div className="relative w-full overflow-x-auto">
+      <div 
+        className="overflow-x-auto overflow-y-hidden"
+        style={{
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'hsl(var(--muted-foreground)) hsl(var(--muted))'
+        }}
+      >
         <div className="flex gap-6 pb-4">
           {CHART_TYPES.map((chartType) => (
             <div 
               key={chartType} 
-              className="flex-shrink-0 w-[500px]"
+              className="flex-shrink-0 w-[420px]"
               data-testid={`chart-${chartType}-${slotIndex}`}
             >
               <div className="mb-2">
@@ -236,7 +242,7 @@ export default function ChartSlot({
                   {CHART_TYPE_LABELS[chartType]}
                 </p>
               </div>
-              <div className="h-[300px]">
+              <div className="h-[260px]">
                 {renderSingleChart(chartType)}
               </div>
             </div>
