@@ -88,6 +88,7 @@ interface FilterMenuProps {
   currentCondition?: ColumnCondition;
   onApplySort: (sort: ColumnSort | null) => void;
   onApplyCondition: (condition: ColumnCondition | null) => void;
+  onClose?: () => void;
 }
 
 interface SortableMetricHeaderProps {
@@ -107,6 +108,7 @@ function SortableMetricHeader({
   onApplySort,
   onApplyCondition,
 }: SortableMetricHeaderProps) {
+  const [open, setOpen] = useState(false);
   const {
     attributes,
     listeners,
@@ -138,7 +140,7 @@ function SortableMetricHeader({
           <GripVertical className="w-4 h-4 text-muted-foreground" />
         </button>
         <span>{metricName}</span>
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button 
               className={`hover:text-foreground ${(currentSort || currentCondition) ? 'text-primary' : 'text-muted-foreground'}`}
@@ -155,6 +157,7 @@ function SortableMetricHeader({
               currentCondition={currentCondition}
               onApplySort={onApplySort}
               onApplyCondition={onApplyCondition}
+              onClose={() => setOpen(false)}
             />
           </PopoverContent>
         </Popover>
@@ -173,7 +176,7 @@ const FB_AD_STATUSES = [
   { value: 'Completed', label: 'Завершено' },
 ];
 
-function FilterMenu({ columnId, columnType, currentSort, currentCondition, onApplySort, onApplyCondition }: FilterMenuProps) {
+function FilterMenu({ columnId, columnType, currentSort, currentCondition, onApplySort, onApplyCondition, onClose }: FilterMenuProps) {
   const [sortDirection, setSortDirection] = useState<SortDirection | null>(currentSort?.direction || null);
   const [conditionOperator, setConditionOperator] = useState<string | null>(
     currentCondition ? (currentCondition.type === 'status' ? 'status' : currentCondition.operator) : null
@@ -356,6 +359,7 @@ function FilterMenu({ columnId, columnType, currentSort, currentCondition, onApp
           onClick={() => {
             handleApplySort();
             handleApplyCondition();
+            onClose?.();
           }} 
           className="flex-1 h-8 text-sm"
         >
@@ -411,6 +415,8 @@ export default function AnalyticsPage() {
   const [columnConditions, setColumnConditions] = useState<Record<string, ColumnCondition>>({});
   const [globalSearch, setGlobalSearch] = useState("");
   const [columnOrder, setColumnOrder] = useState<string[]>([]);
+  const [dateFilterOpen, setDateFilterOpen] = useState(false);
+  const [statusFilterOpen, setStatusFilterOpen] = useState(false);
   const { toast} = useToast();
 
   const sensors = useSensors(
@@ -1269,7 +1275,7 @@ export default function AnalyticsPage() {
                             <th className="px-6 py-3 text-left text-body-sm font-medium text-muted-foreground uppercase tracking-wider bg-muted z-20" data-testid="table-header-date">
                               <div className="flex items-center gap-2">
                                 <span>Дата</span>
-                                <Popover modal={false}>
+                                <Popover open={dateFilterOpen} onOpenChange={setDateFilterOpen} modal={false}>
                                   <PopoverTrigger asChild>
                                     <button 
                                       className={`hover:text-foreground ${(columnSorts['date'] || columnConditions['date']) ? 'text-primary' : 'text-muted-foreground'}`}
@@ -1286,6 +1292,7 @@ export default function AnalyticsPage() {
                                       currentCondition={columnConditions['date']}
                                       onApplySort={(sort) => applyColumnSort('date', sort)}
                                       onApplyCondition={(condition) => applyColumnCondition('date', condition)}
+                                      onClose={() => setDateFilterOpen(false)}
                                     />
                                   </PopoverContent>
                                 </Popover>
@@ -1294,7 +1301,7 @@ export default function AnalyticsPage() {
                             <th className="px-6 py-3 text-left text-body-sm font-medium text-muted-foreground uppercase tracking-wider bg-muted z-20" data-testid="table-header-status">
                               <div className="flex items-center gap-2">
                                 <span>Статус</span>
-                                <Popover>
+                                <Popover open={statusFilterOpen} onOpenChange={setStatusFilterOpen}>
                                   <PopoverTrigger asChild>
                                     <button 
                                       className={`hover:text-foreground ${columnConditions['status'] ? 'text-primary' : 'text-muted-foreground'}`}
@@ -1311,6 +1318,7 @@ export default function AnalyticsPage() {
                                       currentCondition={columnConditions['status']}
                                       onApplySort={(sort) => applyColumnSort('status', sort)}
                                       onApplyCondition={(condition) => applyColumnCondition('status', condition)}
+                                      onClose={() => setStatusFilterOpen(false)}
                                     />
                                   </PopoverContent>
                                 </Popover>
