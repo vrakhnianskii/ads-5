@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Settings, Plus, X } from "lucide-react";
@@ -12,6 +13,12 @@ import {
 import { prepareTimeSeriesData, preparePieChartData } from "@/lib/chartDataUtils";
 import { metricCategories } from "@/data/metrics";
 import type { DateRange } from "react-day-picker";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 
 const CHART_TYPES: ChartType[] = ['line', 'bar', 'area', 'pie', 'mixed'];
 const CHART_TYPE_LABELS: Record<ChartType, string> = {
@@ -39,6 +46,19 @@ export default function ChartSlot({
   onConfigure,
   onRemove,
 }: ChartSlotProps) {
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+
+    setCurrent(api.selectedScrollSnap());
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
+
   const metricLabels = metricCategories.reduce((acc, category) => {
     if (category.metrics) {
       category.metrics.forEach(metric => {
@@ -130,7 +150,6 @@ export default function ChartSlot({
       }
 
       case 'mixed': {
-        // For mixed chart: if only 1 metric, show it as line; otherwise split evenly
         const midPoint = metrics.length === 1 ? 1 : Math.ceil(metrics.length / 2);
         const lineMetrics = metrics.slice(0, midPoint);
         const barMetrics = metrics.slice(midPoint);
@@ -223,32 +242,48 @@ export default function ChartSlot({
         </div>
       </div>
 
-      <div 
-        className="overflow-x-auto overflow-y-hidden"
-        style={{
-          scrollbarWidth: 'thin',
-          scrollbarColor: 'hsl(var(--muted-foreground)) hsl(var(--muted))'
+      <Carousel
+        setApi={setApi}
+        className="w-full"
+        opts={{
+          align: "start",
+          loop: false,
         }}
       >
-        <div className="flex gap-6 pb-4">
+        <CarouselContent>
           {CHART_TYPES.map((chartType) => (
-            <div 
-              key={chartType} 
-              className="flex-shrink-0 w-[420px]"
-              data-testid={`chart-${chartType}-${slotIndex}`}
+            <CarouselItem 
+              key={chartType}
+              data-testid={`chart-slide-${chartType}-${slotIndex}`}
             >
-              <div className="mb-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <div className="mb-3">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide text-center">
                   {CHART_TYPE_LABELS[chartType]}
                 </p>
               </div>
-              <div className="h-[260px]">
+              <div className="h-[280px]">
                 {renderSingleChart(chartType)}
               </div>
-            </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+
+        <div className="flex justify-center gap-2 mt-4">
+          {CHART_TYPES.map((chartType, index) => (
+            <button
+              key={chartType}
+              onClick={() => api?.scrollTo(index)}
+              className={`h-2 w-2 rounded-full transition-all ${
+                current === index 
+                  ? 'bg-primary w-6' 
+                  : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
+              }`}
+              data-testid={`dot-navigation-${chartType}-${slotIndex}`}
+              aria-label={`Go to ${CHART_TYPE_LABELS[chartType]}`}
+            />
           ))}
         </div>
-      </div>
+      </Carousel>
     </Card>
   );
 }

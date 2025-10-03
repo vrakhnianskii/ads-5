@@ -24,7 +24,7 @@ The application connects to an external PostgreSQL 15 database (flowise) via a `
 
 ### UI/UX Decisions
 
-The application follows Material Design 3 principles, optimized for data-heavy interfaces. It features a responsive layout with an icon sidebar, a main sidebar, and a content area. Key design elements include a comprehensive color palette with a dark mode focus, custom CSS variables, inline editing, modern dialog UIs, and a streamlined report creation workflow. The system supports date-based analytics tables with expandable rows, automatic cascading selection for nested elements, and configurable parent entity display with color-coded badges. Dashboard features include 6 metric cards with trend indicators and 3 configurable chart slots, each displaying all 5 chart types (Line, Bar, Area, Pie, Mixed) simultaneously.
+The application follows Material Design 3 principles, optimized for data-heavy interfaces. It features a responsive layout with an icon sidebar, a main sidebar, and a content area. Key design elements include a comprehensive color palette with a dark mode focus, custom CSS variables, inline editing, modern dialog UIs, and a streamlined report creation workflow. The system supports date-based analytics tables with expandable rows, automatic cascading selection for nested elements, and configurable parent entity display with color-coded badges. Dashboard features include 6 metric cards with trend indicators and 3 configurable chart slots. Each chart slot uses a carousel/slider interface with 5 chart type slides (Line, Bar, Area, Pie, Mixed), navigable via dot indicators at the bottom. Clicking a dot completely switches to that chart type with no overlays.
 
 ## External Dependencies
 
