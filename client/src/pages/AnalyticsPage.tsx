@@ -6,6 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, BarChart3, Megaphone, Layers, FileText, Image, ChevronDown, ChevronRight, Filter, Search, GripVertical } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
+import DashboardMetricCards from "@/components/DashboardMetricCards";
+import DashboardChartGrid from "@/components/DashboardChartGrid";
 import {
   DndContext,
   closestCenter,
@@ -1143,6 +1145,11 @@ export default function AnalyticsPage() {
         
         <div className="flex-1 overflow-y-auto">
           <div className="w-full">
+            <div className="p-6">
+              <DashboardMetricCards report={currentReport} />
+              <DashboardChartGrid report={currentReport} projectId={currentProjectId} />
+            </div>
+
             <div className="flex border-b border-border w-full">
               <button
                 onClick={() => handleTabChange('campaigns')}
