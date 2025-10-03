@@ -1490,15 +1490,15 @@ export default function AnalyticsPage() {
                             const parentInfo = getParentInfo(item.id);
                             
                             return (
-                              <tr key={item.key} className="bg-muted/30" data-testid={`table-subrow-${row.id}-${item.id}`}>
-                                <td className="px-4 py-3 sticky left-0 bg-muted/30 z-10">
+                              <tr key={item.key} className="hover:bg-muted/50" data-testid={`table-subrow-${row.id}-${item.id}`}>
+                                <td className="px-4 py-3 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                   <Checkbox
                                     checked={checkedItems.has(item.key)}
                                     onCheckedChange={() => toggleCheckbox(item.key)}
                                     data-testid={`checkbox-${item.key}`}
                                   />
                                 </td>
-                                <td className="px-6 py-3 whitespace-nowrap bg-muted/30">
+                                <td className="px-6 py-3 whitespace-nowrap bg-background hover:bg-muted/50">
                                   <div className="pl-8 flex items-center gap-3">
                                     {activeTab === 'creatives' && (
                                       item.thumbnail ? (
