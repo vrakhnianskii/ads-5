@@ -201,7 +201,7 @@ export function DateRangePicker({
                 onSelect={handlePeriodAChange}
                 numberOfMonths={1}
                 locale={ru}
-                className="p-0"
+                className="p-0 w-[280px]"
               />
             )}
 
@@ -214,7 +214,7 @@ export function DateRangePicker({
                   onSelect={handlePeriodAChange}
                   numberOfMonths={1}
                   locale={ru}
-                  className="p-0 period-a"
+                  className="p-0 w-[280px] period-a"
                 />
                 {alignmentEnabled && (
                   <Calendar
@@ -224,7 +224,7 @@ export function DateRangePicker({
                     onSelect={setTempPeriodB}
                     numberOfMonths={1}
                     locale={ru}
-                    className="p-0 period-b"
+                    className="p-0 w-[280px] period-b"
                   />
                 )}
               </div>
