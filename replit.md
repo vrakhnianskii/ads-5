@@ -43,6 +43,19 @@ This project is a single-page application (SPA) designed as a comprehensive anal
   - Data includes realistic variations across metrics: impressions, reach, clicks, spend, conversions, CTR, CPC
   - Default periods: periodA = last 30 days, periodB = previous 30 days (for month-over-month comparison)
 
+### Dashboard Data Integration (October 3, 2025)
+- **Mock Data & Initial State**: Added test project with demo data in Redux initialState
+  - Created "Facebook Ads Demo" project with sample report and 3 campaigns selected
+  - Extended mock data to 60 days for month-over-month comparison
+  - Added localStorage check to use initialState when storage is empty
+  - Default calendar periods: periodA (last 30 days), periodB (previous 30 days)
+- **Date Filtering Fix**: Corrected date parsing throughout application
+  - Fixed filterDatesByPeriod to parse DD.MM.YYYY format (Russian locale) instead of YYYY-MM-DD
+  - Created global filterDatesByPeriod function in AnalyticsPage to avoid duplication
+  - Table now filters dates based on selected calendar period (periodA)
+  - Dashboard charts and metric cards use same date filtering logic
+  - Calendar date changes update both dashboard and table in real-time
+
 ### GitHub Import Setup (October 3, 2025)
 - **Replit Environment Configuration**: Successfully configured the application to run in Replit
   - Fixed workflow command to use `npx tsx` instead of `tsx` for proper execution
