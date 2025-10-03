@@ -71,7 +71,6 @@ export function DateRangePicker({
   }, [mode, compareMode, tempPeriodA]);
 
   const presets = [
-    { label: "3 дн.", days: 3 },
     { label: "7 дн.", days: 7 },
     { label: "14 дн.", days: 14 },
     { label: "30 дн.", days: 30 },
@@ -213,15 +212,17 @@ export function DateRangePicker({
               ))}
             </div>
 
-            {/* Два календаря рядом */}
-            <Calendar
-              mode="range"
-              defaultMonth={tempPeriodA?.from}
-              selected={tempPeriodA}
-              onSelect={handlePeriodAChange}
-              numberOfMonths={2}
-              locale={ru}
-            />
+            {/* Календари */}
+            <div className="border rounded-lg p-4">
+              <Calendar
+                mode="range"
+                defaultMonth={tempPeriodA?.from}
+                selected={tempPeriodA}
+                onSelect={handlePeriodAChange}
+                numberOfMonths={mode === "compare" ? 2 : 1}
+                locale={ru}
+              />
+            </div>
           </div>
 
           {/* Сравнить с (только если режим сравнения) */}
@@ -247,14 +248,16 @@ export function DateRangePicker({
 
               {/* Календарь для произвольного периода B */}
               {compareMode === "custom" && (
-                <Calendar
-                  mode="range"
-                  defaultMonth={tempPeriodB?.from}
-                  selected={tempPeriodB}
-                  onSelect={setTempPeriodB}
-                  numberOfMonths={2}
-                  locale={ru}
-                />
+                <div className="border rounded-lg p-4">
+                  <Calendar
+                    mode="range"
+                    defaultMonth={tempPeriodB?.from}
+                    selected={tempPeriodB}
+                    onSelect={setTempPeriodB}
+                    numberOfMonths={2}
+                    locale={ru}
+                  />
+                </div>
               )}
             </div>
           )}
