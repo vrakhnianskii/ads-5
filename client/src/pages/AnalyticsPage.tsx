@@ -379,9 +379,11 @@ export default function AnalyticsPage() {
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [checkedDates, setCheckedDates] = useState<Set<string>>(new Set());
   const [attribution, setAttribution] = useState("7-day-click");
-  const [periodA, setPeriodA] = useState<DateRange | undefined>({ 
-    from: new Date(2022, 6, 1), 
-    to: new Date(2022, 6, 31) 
+  const [periodA, setPeriodA] = useState<DateRange | undefined>(() => {
+    const today = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 6);
+    return { from: sevenDaysAgo, to: today };
   });
   const [periodB, setPeriodB] = useState<DateRange | undefined>();
   const [compareEnabled, setCompareEnabled] = useState(false);
