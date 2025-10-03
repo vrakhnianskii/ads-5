@@ -1394,14 +1394,14 @@ export default function AnalyticsPage() {
                             </SortableContext>
                           </tr>
                         </thead>
-                      <tbody className="bg-background divide-y divide-border">
+                      <tbody className="bg-background">
                         {filteredTableData.map((row) => {
                           const isExpanded = expandedRows.has(row.id);
                           const dateStatus = getDateStatus(row.items);
                           const dateItemKeys = row.items.map(item => item.key);
                           
                           const mainRow = (
-                            <tr key={row.id} data-testid={`table-row-${row.id}`} className="hover:bg-muted/50">
+                            <tr key={row.id} data-testid={`table-row-${row.id}`} className="hover:bg-muted/50 border-b border-border">
                               <td className="px-4 py-4 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                 <Checkbox
                                   checked={checkedDates.has(row.id)}
@@ -1491,7 +1491,11 @@ export default function AnalyticsPage() {
                             const isLastItem = itemIndex === row.items.length - 1;
                             
                             return (
-                              <tr key={item.key} className="hover:bg-muted/50 relative" data-testid={`table-subrow-${row.id}-${item.id}`}>
+                              <tr 
+                                key={item.key} 
+                                className={`hover:bg-muted/50 relative ${isLastItem ? 'border-b border-border' : ''}`}
+                                data-testid={`table-subrow-${row.id}-${item.id}`}
+                              >
                                 <td className="px-4 py-3 sticky left-0 bg-background hover:bg-muted/50 z-10">
                                   <Checkbox
                                     checked={checkedItems.has(item.key)}
