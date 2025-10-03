@@ -1,6 +1,16 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 export type TabType = 'campaigns' | 'adsets' | 'ads' | 'creatives';
+export type ChartType = 'line' | 'bar' | 'area' | 'pie' | 'mixed';
+
+export interface ChartSlotConfig {
+  slotIndex: number;
+  chartType: ChartType;
+  metrics: string[];
+  title: string;
+  showLegend: boolean;
+  showGrid: boolean;
+}
 
 export interface Report {
   id: string;
@@ -19,6 +29,7 @@ export interface Report {
   updatedAt: string;
   pinned: boolean;
   tags: string[];
+  chartSlots?: ChartSlotConfig[];
 }
 
 interface ReportsState {
@@ -86,6 +97,42 @@ const reportsSlice = createSlice({
       delete state.reports[action.payload];
       state.currentReportId = null;
     },
+    updateChartSlot: (state, action: PayloadAction<{
+      projectId: string;
+      reportId: string;
+      slotConfig: ChartSlotConfig;
+    }>) => {
+      const { projectId, reportId, slotConfig } = action.payload;
+      const report = state.reports[projectId]?.find(r => r.id === reportId);
+      if (report) {
+        if (!report.chartSlots) {
+          report.chartSlots = [];
+        }
+        const existingIndex = report.chartSlots.findIndex(
+          slot => slot.slotIndex === slotConfig.slotIndex
+        );
+        if (existingIndex >= 0) {
+          report.chartSlots[existingIndex] = slotConfig;
+        } else {
+          report.chartSlots.push(slotConfig);
+        }
+        report.updatedAt = new Date().toISOString();
+      }
+    },
+    removeChartSlot: (state, action: PayloadAction<{
+      projectId: string;
+      reportId: string;
+      slotIndex: number;
+    }>) => {
+      const { projectId, reportId, slotIndex } = action.payload;
+      const report = state.reports[projectId]?.find(r => r.id === reportId);
+      if (report && report.chartSlots) {
+        report.chartSlots = report.chartSlots.filter(
+          slot => slot.slotIndex !== slotIndex
+        );
+        report.updatedAt = new Date().toISOString();
+      }
+    },
   },
 });
 
@@ -97,6 +144,8 @@ export const {
   setCurrentReport,
   updateSelections,
   clearProjectReports,
+  updateChartSlot,
+  removeChartSlot,
 } = reportsSlice.actions;
 
 export default reportsSlice.reducer;
