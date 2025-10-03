@@ -56,13 +56,18 @@ export function DateRangePicker({
   const [tempPeriodA, setTempPeriodA] = useState<DateRange | undefined>(initialPeriodA || getDefaultPeriod());
   const [tempPeriodB, setTempPeriodB] = useState<DateRange | undefined>(initialPeriodB);
   const [alignmentEnabled, setAlignmentEnabled] = useState(initialAlignment === "by-week");
+  const [monthA, setMonthA] = useState<Date>(initialPeriodA?.from || getDefaultPeriod().from || new Date());
+  const [monthB, setMonthB] = useState<Date>(initialPeriodB?.from || new Date());
 
   useEffect(() => {
     if (open) {
       setMode(initialCompareEnabled ? "compare" : "single");
-      setTempPeriodA(initialPeriodA || getDefaultPeriod());
+      const defaultPeriod = getDefaultPeriod();
+      setTempPeriodA(initialPeriodA || defaultPeriod);
       setTempPeriodB(initialPeriodB);
       setAlignmentEnabled(initialAlignment === "by-week");
+      setMonthA(initialPeriodA?.from || defaultPeriod.from || new Date());
+      setMonthB(initialPeriodB?.from || new Date());
     }
   }, [open, initialPeriodA, initialPeriodB, initialCompareEnabled, initialAlignment]);
 
@@ -77,11 +82,13 @@ export function DateRangePicker({
         const bStart = subDays(tempPeriodA.from, daysToSubtract);
         const bEnd = subDays(tempPeriodA.to, daysToSubtract);
         setTempPeriodB({ from: bStart, to: bEnd });
+        setMonthB(bStart);
       } else {
         // Просто предыдущий период (день до начала периода A)
         const bEnd = subDays(tempPeriodA.from, 1);
         const bStart = subDays(bEnd, periodLength - 1);
         setTempPeriodB({ from: bStart, to: bEnd });
+        setMonthB(bStart);
       }
     }
   }, [mode, alignmentEnabled, tempPeriodA]);
@@ -124,6 +131,7 @@ export function DateRangePicker({
     start.setHours(0, 0, 0, 0);
     const range = { from: start, to: end };
     setTempPeriodA(range);
+    setMonthA(start);
     
     if (mode === "compare") {
       if (alignmentEnabled) {
@@ -144,6 +152,9 @@ export function DateRangePicker({
 
   const handlePeriodAChange = (range: DateRange | undefined) => {
     setTempPeriodA(range);
+    if (range?.from) {
+      setMonthA(range.from);
+    }
     
     if (mode === "compare" && range?.from && range?.to) {
       const periodLength = differenceInDays(range.to, range.from) + 1;
@@ -155,11 +166,13 @@ export function DateRangePicker({
         const bStart = subDays(range.from, daysToSubtract);
         const bEnd = subDays(range.to, daysToSubtract);
         setTempPeriodB({ from: bStart, to: bEnd });
+        setMonthB(bStart);
       } else {
         // Просто предыдущий период
         const bEnd = subDays(range.from, 1);
         const bStart = subDays(bEnd, periodLength - 1);
         setTempPeriodB({ from: bStart, to: bEnd });
+        setMonthB(bStart);
       }
     }
   };
@@ -252,7 +265,8 @@ export function DateRangePicker({
             {mode === "single" && (
               <Calendar
                 mode="range"
-                defaultMonth={tempPeriodA?.from || new Date()}
+                month={monthA}
+                onMonthChange={setMonthA}
                 selected={tempPeriodA}
                 onSelect={handlePeriodAChange}
                 numberOfMonths={1}
@@ -265,7 +279,8 @@ export function DateRangePicker({
               <div className="flex gap-4">
                 <Calendar
                   mode="range"
-                  defaultMonth={tempPeriodA?.from || new Date()}
+                  month={monthA}
+                  onMonthChange={setMonthA}
                   selected={tempPeriodA}
                   onSelect={handlePeriodAChange}
                   numberOfMonths={1}
@@ -275,7 +290,8 @@ export function DateRangePicker({
                 {alignmentEnabled && (
                   <Calendar
                     mode="range"
-                    defaultMonth={tempPeriodB?.from || new Date()}
+                    month={monthB}
+                    onMonthChange={setMonthB}
                     selected={tempPeriodB}
                     onSelect={setTempPeriodB}
                     numberOfMonths={1}
