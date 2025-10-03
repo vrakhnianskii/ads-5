@@ -4,6 +4,9 @@ import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft, BarChart3, Megaphone, Layers, FileText, Image, ChevronDown, ChevronRight, Filter, Search, GripVertical } from "lucide-react";
+import { DateRange } from "react-day-picker";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   DndContext,
   closestCenter,
@@ -377,8 +380,11 @@ export default function AnalyticsPage() {
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
   const [checkedDates, setCheckedDates] = useState<Set<string>>(new Set());
   const [attribution, setAttribution] = useState("7-day-click");
-  const [dateRange, setDateRange] = useState("1 Jul 2022 - 31 Jul 2022");
-  const [comparisonDate, setComparisonDate] = useState("1 Jun 2022");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({ 
+    from: new Date(2022, 6, 1), 
+    to: new Date(2022, 6, 31) 
+  });
+  const [comparisonDate, setComparisonDate] = useState<Date | undefined>(new Date(2022, 5, 1));
   const [parentDisplay, setParentDisplay] = useState<"account" | "campaign" | "adset" | "ad" | "none">("account");
   const [parentFilter, setParentFilter] = useState<TextCondition | null>(null);
   const [columnSorts, setColumnSorts] = useState<Record<string, ColumnSort>>({});
@@ -1097,19 +1103,19 @@ export default function AnalyticsPage() {
                 </Select>
               </div>
               <div className="flex flex-col gap-2">
-                <Input 
+                <DateRangePicker
                   value={dateRange}
-                  onChange={(e) => setDateRange(e.target.value)}
-                  className="w-[200px]"
-                  data-testid="input-date-range"
+                  onChange={setDateRange}
+                  className="w-[280px]"
+                  placeholder="Выберите период"
                 />
                 <div className="flex items-center gap-2">
                   <span className="text-body-sm text-muted-foreground whitespace-nowrap">Сопоставить:</span>
-                  <Input 
+                  <DatePicker
                     value={comparisonDate}
-                    onChange={(e) => setComparisonDate(e.target.value)}
-                    className="w-[120px]"
-                    data-testid="input-comparison-date"
+                    onChange={setComparisonDate}
+                    className="w-[200px]"
+                    placeholder="Выберите дату"
                   />
                 </div>
               </div>
