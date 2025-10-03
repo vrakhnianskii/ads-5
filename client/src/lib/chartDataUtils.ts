@@ -65,31 +65,60 @@ export function prepareTimeSeriesData(
   selections: Record<string, string[]>,
   activeTab: TabType,
   metricIds: string[],
-  period?: DateRange
+  periodA?: DateRange,
+  periodB?: DateRange
 ): ChartDataPoint[] {
   const selectedIds = selections[activeTab] || [];
   if (selectedIds.length === 0 || metricIds.length === 0) return [];
 
   const allDates = Object.keys(mockMetricsDataByDate).sort();
-  const dates = filterDatesByPeriod(allDates, period);
+  const datesA = filterDatesByPeriod(allDates, periodA);
+  const datesB = periodB ? filterDatesByPeriod(allDates, periodB) : [];
   
-  return dates.map(date => {
-    const dateData = mockMetricsDataByDate[date];
-    const dataPoint: ChartDataPoint = { date };
-
-    metricIds.forEach(metricId => {
-      let total = 0;
-      selectedIds.forEach(itemId => {
-        const itemMetrics = dateData[itemId] || {};
-        if (itemMetrics[metricId] !== undefined) {
-          total += itemMetrics[metricId];
-        }
+  const maxLength = Math.max(datesA.length, datesB.length);
+  const dataPoints: ChartDataPoint[] = [];
+  
+  for (let i = 0; i < maxLength; i++) {
+    const dateA = datesA[i];
+    const dateB = datesB[i];
+    const dataPoint: ChartDataPoint = { date: dateA || `Day ${i + 1}` };
+    
+    if (dateA) {
+      const dateData = mockMetricsDataByDate[dateA];
+      metricIds.forEach(metricId => {
+        let total = 0;
+        selectedIds.forEach(itemId => {
+          const itemMetrics = dateData?.[itemId] || {};
+          if (itemMetrics[metricId] !== undefined) {
+            total += itemMetrics[metricId];
+          }
+        });
+        dataPoint[metricId] = total;
       });
-      dataPoint[metricId] = total;
-    });
+    } else {
+      metricIds.forEach(metricId => {
+        dataPoint[metricId] = 0;
+      });
+    }
+    
+    if (dateB) {
+      const dateData = mockMetricsDataByDate[dateB];
+      metricIds.forEach(metricId => {
+        let total = 0;
+        selectedIds.forEach(itemId => {
+          const itemMetrics = dateData?.[itemId] || {};
+          if (itemMetrics[metricId] !== undefined) {
+            total += itemMetrics[metricId];
+          }
+        });
+        dataPoint[`${metricId}_prev`] = total;
+      });
+    }
+    
+    dataPoints.push(dataPoint);
+  }
 
-    return dataPoint;
-  });
+  return dataPoints;
 }
 
 export function preparePieChartData(

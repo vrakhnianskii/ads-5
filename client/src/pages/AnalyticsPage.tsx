@@ -987,6 +987,49 @@ export default function AnalyticsPage() {
     return { current, previous, percentChange };
   };
 
+  // Вычисляем изменение метрики для строки даты (агрегированные данные) между двумя периодами
+  const calculateDateMetricChange = (date: string, metricId: string, items: any[]) => {
+    if (!periodA || !compareEnabled || !periodB) {
+      return null;
+    }
+
+    const allDates = Object.keys(mockMetricsDataByDate);
+    const currentDates = filterDatesByPeriod(periodA, allDates);
+    const previousDates = filterDatesByPeriod(periodB, allDates);
+
+    // Находим индекс текущей даты в периоде A
+    const dateIndexA = currentDates.indexOf(date);
+    if (dateIndexA === -1) return null;
+
+    // Берём соответствующую дату из периода B
+    const correspondingDateB = previousDates[dateIndexA];
+    if (!correspondingDateB) return null;
+
+    // Считаем текущее значение (агрегация по всем items для этой даты)
+    const dateDataCurrent = mockMetricsDataByDate[date];
+    let current = 0;
+    items.forEach(item => {
+      if (dateDataCurrent[item.id]?.[metricId] !== undefined) {
+        current += dateDataCurrent[item.id][metricId];
+      }
+    });
+
+    // Считаем предыдущее значение (агрегация по всем items для соответствующей даты из периода B)
+    const dateDataPrevious = mockMetricsDataByDate[correspondingDateB];
+    let previous = 0;
+    items.forEach(item => {
+      if (dateDataPrevious?.[item.id]?.[metricId] !== undefined) {
+        previous += dateDataPrevious[item.id][metricId];
+      }
+    });
+
+    const percentChange = previous === 0 
+      ? (current > 0 ? 100 : 0)
+      : ((current - previous) / previous) * 100;
+
+    return { current, previous, percentChange };
+  };
+
   // Вычисляем строку "Сумма" - агрегация только отмеченных дат
   const getSummaryRow = () => {
     const summaryMetrics: Record<string, number> = {};
@@ -1198,7 +1241,7 @@ export default function AnalyticsPage() {
         <div className="flex-1 overflow-y-auto">
           <div className="w-full">
             <div className="p-6">
-              <DashboardChartGrid report={currentReport} projectId={currentProjectId} periodA={periodA} />
+              <DashboardChartGrid report={currentReport} projectId={currentProjectId} periodA={periodA} periodB={compareEnabled ? periodB : undefined} />
               <DashboardMetricCards report={currentReport} periodA={periodA} periodB={compareEnabled ? periodB : undefined} />
             </div>
 
@@ -1388,17 +1431,54 @@ export default function AnalyticsPage() {
                                   {dateStatus === 'Active' ? 'Активно' : 'На паузе'}
                                 </span>
                               </td>
-                              {orderedMetrics.map((metricId) => (
-                                <td
-                                  key={metricId}
-                                  className="px-6 py-4 whitespace-nowrap text-body text-foreground text-center"
-                                  data-testid={`table-cell-${row.id}-${metricId}`}
-                                >
-                                  {row.metrics[metricId] !== undefined
-                                    ? formatMetricValue(row.metrics[metricId], metricId)
-                                    : '-'}
-                                </td>
-                              ))}
+                              {orderedMetrics.map((metricId) => {
+                                const change = calculateDateMetricChange(row.date, metricId, row.items);
+                                const isCostMetric = metricId.includes('cost') || metricId.includes('cpc') || metricId === 'spend';
+                                
+                                return (
+                                  <td
+                                    key={metricId}
+                                    className="px-6 py-4 whitespace-nowrap text-body text-foreground text-center"
+                                    data-testid={`table-cell-${row.id}-${metricId}`}
+                                  >
+                                    <div className="flex flex-col items-center gap-1">
+                                      <div>
+                                        {row.metrics[metricId] !== undefined
+                                          ? formatMetricValue(row.metrics[metricId], metricId)
+                                          : '-'}
+                                      </div>
+                                      {change && (
+                                        <div className="flex items-center gap-1">
+                                          {change.percentChange === 0 ? (
+                                            <Minus className="w-3 h-3 text-muted-foreground" />
+                                          ) : change.percentChange > 0 ? (
+                                            <TrendingUp className={`w-3 h-3 ${
+                                              isCostMetric 
+                                                ? 'text-red-600 dark:text-red-500' 
+                                                : 'text-green-600 dark:text-green-500'
+                                            }`} />
+                                          ) : (
+                                            <TrendingDown className={`w-3 h-3 ${
+                                              isCostMetric 
+                                                ? 'text-green-600 dark:text-green-500' 
+                                                : 'text-red-600 dark:text-red-500'
+                                            }`} />
+                                          )}
+                                          <span className={`text-xs font-medium ${
+                                            change.percentChange === 0 
+                                              ? 'text-muted-foreground'
+                                              : isCostMetric 
+                                                ? (change.percentChange < 0 ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500')
+                                                : (change.percentChange > 0 ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500')
+                                          }`}>
+                                            {Math.abs(change.percentChange).toFixed(1)}%
+                                          </span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </td>
+                                );
+                              })}
                             </tr>
                           );
                           

@@ -10,9 +10,10 @@ interface DashboardChartGridProps {
   report: Report;
   projectId: string;
   periodA?: DateRange;
+  periodB?: DateRange;
 }
 
-export default function DashboardChartGrid({ report, projectId, periodA }: DashboardChartGridProps) {
+export default function DashboardChartGrid({ report, projectId, periodA, periodB }: DashboardChartGridProps) {
   const dispatch = useAppDispatch();
   const [configDialogOpen, setConfigDialogOpen] = useState(false);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
@@ -90,6 +91,7 @@ export default function DashboardChartGrid({ report, projectId, periodA }: Dashb
             slotConfig={config}
             report={report}
             periodA={periodA}
+            periodB={periodB}
             onConfigure={() => handleConfigure(index)}
             onRemove={() => handleRemove(index)}
           />

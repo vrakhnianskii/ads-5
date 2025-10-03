@@ -8,6 +8,7 @@ import {
   PieChart,
   Pie,
   Cell,
+  ComposedChart,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -33,6 +34,7 @@ interface BaseChartProps {
   metricLabels: Record<string, string>;
   showLegend?: boolean;
   showGrid?: boolean;
+  showComparison?: boolean;
 }
 
 interface PieChartProps {
@@ -46,6 +48,7 @@ export function LineChartWidget({
   metricLabels,
   showLegend = true,
   showGrid = true,
+  showComparison = false,
 }: BaseChartProps) {
   if (data.length === 0 || metricKeys.length === 0) {
     return (
@@ -60,6 +63,12 @@ export function LineChartWidget({
       label: metricLabels[key] || key,
       color: CHART_COLORS[idx % CHART_COLORS.length],
     };
+    if (showComparison) {
+      acc[`${key}_prev`] = {
+        label: `${metricLabels[key] || key} (Пред.)`,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+      };
+    }
     return acc;
   }, {} as ChartConfig);
 
@@ -82,6 +91,18 @@ export function LineChartWidget({
             name={metricLabels[key] || key}
           />
         ))}
+        {showComparison && metricKeys.map((key, idx) => (
+          <Line
+            key={`${key}_prev`}
+            type="monotone"
+            dataKey={`${key}_prev`}
+            stroke={CHART_COLORS[idx % CHART_COLORS.length]}
+            strokeWidth={2}
+            strokeDasharray="5 5"
+            dot={false}
+            name={`${metricLabels[key] || key} (Пред.)`}
+          />
+        ))}
       </LineChart>
     </ChartContainer>
   );
@@ -93,6 +114,7 @@ export function BarChartWidget({
   metricLabels,
   showLegend = true,
   showGrid = true,
+  showComparison = false,
 }: BaseChartProps) {
   if (data.length === 0 || metricKeys.length === 0) {
     return (
@@ -107,6 +129,12 @@ export function BarChartWidget({
       label: metricLabels[key] || key,
       color: CHART_COLORS[idx % CHART_COLORS.length],
     };
+    if (showComparison) {
+      acc[`${key}_prev`] = {
+        label: `${metricLabels[key] || key} (Пред.)`,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+      };
+    }
     return acc;
   }, {} as ChartConfig);
 
@@ -126,6 +154,15 @@ export function BarChartWidget({
             name={metricLabels[key] || key}
           />
         ))}
+        {showComparison && metricKeys.map((key, idx) => (
+          <Bar
+            key={`${key}_prev`}
+            dataKey={`${key}_prev`}
+            fill={CHART_COLORS[idx % CHART_COLORS.length]}
+            fillOpacity={0.5}
+            name={`${metricLabels[key] || key} (Пред.)`}
+          />
+        ))}
       </BarChart>
     </ChartContainer>
   );
@@ -137,6 +174,7 @@ export function AreaChartWidget({
   metricLabels,
   showLegend = true,
   showGrid = true,
+  showComparison = false,
 }: BaseChartProps) {
   if (data.length === 0 || metricKeys.length === 0) {
     return (
@@ -151,6 +189,12 @@ export function AreaChartWidget({
       label: metricLabels[key] || key,
       color: CHART_COLORS[idx % CHART_COLORS.length],
     };
+    if (showComparison) {
+      acc[`${key}_prev`] = {
+        label: `${metricLabels[key] || key} (Пред.)`,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+      };
+    }
     return acc;
   }, {} as ChartConfig);
 
@@ -172,6 +216,19 @@ export function AreaChartWidget({
             fill={CHART_COLORS[idx % CHART_COLORS.length]}
             fillOpacity={0.6}
             name={metricLabels[key] || key}
+          />
+        ))}
+        {showComparison && metricKeys.map((key, idx) => (
+          <Area
+            key={`${key}_prev`}
+            type="monotone"
+            dataKey={`${key}_prev`}
+            stackId="2"
+            stroke={CHART_COLORS[idx % CHART_COLORS.length]}
+            fill={CHART_COLORS[idx % CHART_COLORS.length]}
+            fillOpacity={0.3}
+            strokeDasharray="5 5"
+            name={`${metricLabels[key] || key} (Пред.)`}
           />
         ))}
       </AreaChart>
@@ -246,6 +303,7 @@ interface MixedChartProps {
   metricLabels: Record<string, string>;
   showLegend?: boolean;
   showGrid?: boolean;
+  showComparison?: boolean;
 }
 
 export function MixedChartWidget({
@@ -255,6 +313,7 @@ export function MixedChartWidget({
   metricLabels,
   showLegend = true,
   showGrid = true,
+  showComparison = false,
 }: MixedChartProps) {
   if (data.length === 0 || (lineMetrics.length === 0 && barMetrics.length === 0)) {
     return (
@@ -264,18 +323,38 @@ export function MixedChartWidget({
     );
   }
 
-  const allMetrics = [...lineMetrics, ...barMetrics];
-  const chartConfig: ChartConfig = allMetrics.reduce((acc, key, idx) => {
-    acc[key] = {
+  const chartConfig: ChartConfig = {};
+  
+  barMetrics.forEach((key, idx) => {
+    chartConfig[key] = {
       label: metricLabels[key] || key,
       color: CHART_COLORS[idx % CHART_COLORS.length],
     };
-    return acc;
-  }, {} as ChartConfig);
+    if (showComparison) {
+      chartConfig[`${key}_prev`] = {
+        label: `${metricLabels[key] || key} (Пред.)`,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+      };
+    }
+  });
+  
+  lineMetrics.forEach((key, idx) => {
+    const colorIdx = (barMetrics.length + idx) % CHART_COLORS.length;
+    chartConfig[key] = {
+      label: metricLabels[key] || key,
+      color: CHART_COLORS[colorIdx],
+    };
+    if (showComparison) {
+      chartConfig[`${key}_prev`] = {
+        label: `${metricLabels[key] || key} (Пред.)`,
+        color: CHART_COLORS[colorIdx],
+      };
+    }
+  });
 
   return (
     <ChartContainer config={chartConfig} className="h-full w-full">
-      <LineChart data={data}>
+      <ComposedChart data={data}>
         {showGrid && <CartesianGrid strokeDasharray="3 3" />}
         <XAxis dataKey="date" />
         <YAxis />
@@ -289,6 +368,15 @@ export function MixedChartWidget({
             name={metricLabels[key] || key}
           />
         ))}
+        {showComparison && barMetrics.map((key, idx) => (
+          <Bar
+            key={`bar-${key}_prev`}
+            dataKey={`${key}_prev`}
+            fill={CHART_COLORS[idx % CHART_COLORS.length]}
+            fillOpacity={0.5}
+            name={`${metricLabels[key] || key} (Пред.)`}
+          />
+        ))}
         {lineMetrics.map((key, idx) => (
           <Line
             key={`line-${key}`}
@@ -300,7 +388,19 @@ export function MixedChartWidget({
             name={metricLabels[key] || key}
           />
         ))}
-      </LineChart>
+        {showComparison && lineMetrics.map((key, idx) => (
+          <Line
+            key={`line-${key}_prev`}
+            type="monotone"
+            dataKey={`${key}_prev`}
+            stroke={CHART_COLORS[(barMetrics.length + idx) % CHART_COLORS.length]}
+            strokeWidth={2}
+            strokeDasharray="5 5"
+            dot={false}
+            name={`${metricLabels[key] || key} (Пред.)`}
+          />
+        ))}
+      </ComposedChart>
     </ChartContainer>
   );
 }

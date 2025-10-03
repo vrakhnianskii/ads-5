@@ -34,6 +34,7 @@ interface ChartSlotProps {
   slotConfig: ChartSlotConfig | null;
   report: Report;
   periodA?: DateRange;
+  periodB?: DateRange;
   onConfigure: () => void;
   onRemove: () => void;
 }
@@ -43,6 +44,7 @@ export default function ChartSlot({
   slotConfig,
   report,
   periodA,
+  periodB,
   onConfigure,
   onRemove,
 }: ChartSlotProps) {
@@ -101,7 +103,7 @@ export default function ChartSlot({
 
     switch (chartType) {
       case 'line': {
-        const lineData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
+        const lineData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA, periodB);
         return (
           <LineChartWidget
             data={lineData}
@@ -109,12 +111,13 @@ export default function ChartSlot({
             metricLabels={metricLabels}
             showLegend={showLegend}
             showGrid={showGrid}
+            showComparison={!!periodB}
           />
         );
       }
 
       case 'bar': {
-        const barData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
+        const barData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA, periodB);
         return (
           <BarChartWidget
             data={barData}
@@ -122,12 +125,13 @@ export default function ChartSlot({
             metricLabels={metricLabels}
             showLegend={showLegend}
             showGrid={showGrid}
+            showComparison={!!periodB}
           />
         );
       }
 
       case 'area': {
-        const areaData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
+        const areaData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA, periodB);
         return (
           <AreaChartWidget
             data={areaData}
@@ -135,6 +139,7 @@ export default function ChartSlot({
             metricLabels={metricLabels}
             showLegend={showLegend}
             showGrid={showGrid}
+            showComparison={!!periodB}
           />
         );
       }
@@ -153,7 +158,7 @@ export default function ChartSlot({
         const midPoint = metrics.length === 1 ? 1 : Math.ceil(metrics.length / 2);
         const lineMetrics = metrics.slice(0, midPoint);
         const barMetrics = metrics.slice(midPoint);
-        const mixedData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA);
+        const mixedData = prepareTimeSeriesData(report.selections, report.activeTab, metrics, periodA, periodB);
         return (
           <MixedChartWidget
             data={mixedData}
@@ -162,6 +167,7 @@ export default function ChartSlot({
             metricLabels={metricLabels}
             showLegend={showLegend}
             showGrid={showGrid}
+            showComparison={!!periodB}
           />
         );
       }
